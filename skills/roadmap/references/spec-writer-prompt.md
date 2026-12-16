@@ -131,7 +131,7 @@ Reply with a short report (the specs themselves live in the files):
 
 ## Coordinator checks after the subagent returns
 
-Treat the report as **claims, not evidence** (`fight`):
+Treat the report as **claims, not evidence**:
 
 - [ ] Every feature of the phase has `specs/{ID}/spec.md` on disk, with the frontmatter intact
       (`feature`, `phase`, `covers`, `depends_on` matching `_roadmap.md` **verbatim**).
@@ -142,7 +142,7 @@ Treat the report as **claims, not evidence** (`fight`):
       do not let the subagent split it.
 - [ ] Cross-feature consistency: a shared surface (a `make` target, a shared entity, an interface)
       is defined once and referenced, not defined differently in two specs.
-- [ ] No schema, API shape, or boundary was decided in a spec — that is `system-design`'s.
+- [ ] No schema, API shape, or boundary was decided in a spec — that is the design step's.
 
 A failing check sends **that phase** back to the same subagent with the specific finding, once.
 If it fails again, fix the specs yourself in the coordinator session and note the call, or stop

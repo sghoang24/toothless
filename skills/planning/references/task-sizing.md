@@ -27,7 +27,7 @@ A task is the smallest unit a human would review as one change. The target, per
 - **A run of too-small tasks is a batch, not a defect to fix late.** If a feature
   genuinely needs many one-line, same-shape edits (rename a constant, add a field,
   fix the same call in six files), do not force them into one artificial task and
-  do not leave them as six. Group them as a **batch** — `development-loop`
+  do not leave them as six. Group them as a **batch** — the development loop
   dispatches and reviews it as one unit. Note the group in `tasks.md` (consecutive
   IDs and the same shape) so the loop can see it. The batch is a legitimate answer to
   "this is too granular", not an excuse to leave the granularity in place.

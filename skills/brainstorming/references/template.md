@@ -55,16 +55,15 @@ One paragraph: what it is, for whom, why now.
 - YYYY-MM-DD: <what changed and why>
 ```
 
-Rules: one requirement per ID, each phrased so it can be checked; never renumber existing IDs (retire them with "(removed)" instead), because `roadmap` and `specs/` refer to them.
+Rules: one requirement per ID, each phrased so it can be checked; never renumber existing IDs (retire them with "(removed)" instead), because `specs/_roadmap.md` and `specs/` refer to them.
 
 ## 2. Feature spec (`specs/NNN-slug/spec.md`, feature mode / standalone, or a revision)
 
 One file per feature. Each revision is a complete, stand-alone document; the `Revision:` line says
 which is current, and a change log sits at the top.
 
-In the pipeline this same file is written by the `roadmap` spec writer
-([../../roadmap/references/spec-writer-prompt.md](../../roadmap/references/spec-writer-prompt.md)) —
-use that skeleton when a roadmap exists, so both paths produce the same shape. This mode adds the
+In the pipeline this same file is written from the roadmap's feature rows — use the same skeleton
+when a roadmap exists, so both paths produce the same shape. This mode adds the
 conversation-derived sections (approaches, decisions) that a derived spec does not need.
 
 ```markdown
@@ -119,7 +118,7 @@ Chosen: <approach> — why. Rejected: <approach> — why.
 ```
 
 Every acceptance criterion must be testable by someone who has not read the conversation, and every
-one appears in the mapping table. `planning`, `test-strategy`, and the loop's `review` rely on them.
+one appears in the mapping table. The task plan, the test strategy, and the review rely on them.
 
 ## 3. Short design (small change, shown in chat)
 

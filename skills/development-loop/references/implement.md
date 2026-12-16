@@ -15,12 +15,12 @@ One invocation = **one unit**: usually a single task from `specs/NNN-slug/tasks.
 - **You do not run the loop.** Review is the controller's job. Report and stop; do not write `status.md` or tick `tasks.md` unless the brief says to.
 - **Standalone** (called directly): after reporting, say in one line that review comes next and ask whether to start.
 
-If the task has no outcome or nothing to verify against, it is not sized: report `BLOCKED` and send it back to `planning`.
+If the task has no outcome or nothing to verify against, it is not sized: report `BLOCKED` and send it back to the task plan.
 
 ## Core Rules
 
 - **Test first, always** (`AGENTS.md`) when the unit changes behavior. RED → GREEN → REFACTOR. Code written before its test is deleted, not kept as reference. A **batch** changes no behavior, so it has no RED of its own: run the existing suite and show it still green.
-- **Right test, right layer.** Take the layer and boundary from the task's `Tests:` line and the feature's strategy. If either is missing, say so in your report — the controller settles it with `test-strategy`.
+- **Right test, right layer.** Take the layer and boundary from the task's `Tests:` line and the feature's strategy. If either is missing, say so in your report — the controller settles it with the test strategy.
 - **Green means the suite, not your file.** Run the project's full declared test command before claiming the task done. Output pristine — a stray warning is a finding.
 - **One task = one commit-set on the feature's branch.** The branch is `feat/NNN-slug` — one feature = one branch = one PR (`AGENTS.md`), so reuse it across the feature's tasks. Keep **this task's** diff under about 300 lines; if the work outgrows that, stop and report: it is two tasks.
 - **Small Conventional Commits** (`feat:`, `fix:`, `test:`, `chore:`).
@@ -38,7 +38,7 @@ If the task has no outcome or nothing to verify against, it is not sized: report
 5. **REFACTOR.** Improve names and remove duplication without changing behavior; re-run the suite after each step. New behavior means a new test, back to RED.
 6. **Repeat** per behavior (or per member, for a batch) until the unit's acceptance criteria are satisfied. Commit in logical chunks as you go.
 7. **Prove the evidence.** Before reporting, re-run in this session — not a memory of green — via the project's declared command plus whatever the unit's `Verify:` line names. Run it **fresh and in full**; do not narrow scope to the files you touched. Read the whole output: one failing test is red however good the rest looks. Match output to claim — if it does not confirm, say the real status and name what failed. Walk the `Verify:` line item by item. For a batch, also confirm every listed member is in the diff and nothing else changed.
-8. **Report and stop.** Write the full report to the report file, then reply with the short status. A design gap goes back to `system-design`, not into your code.
+8. **Report and stop.** Write the full report to the report file, then reply with the short status. A design gap goes back to the design step, not into your code.
 
 ## The green bar, in one line
 

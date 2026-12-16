@@ -1,14 +1,14 @@
 ---
 name: closing-a-phase
-description: "You MUST use this when a phase is finishing or you ask to close one — 'finish this phase', 'complete phase X', 'close the phase', 'is the phase done', 'next phase'. Closing a phase means: land the phase's last feature's branch (raise the MR/PR for the human; merge only on explicit approval; clean up the worktree), verify the phase's exit criteria with evidence, walk the release gate for an explicit human yes, flip the phase status, and open the next phase. You are not allowed to merge on your own initiative (raising an MR is the default, merging is opt-in; silence is not approval), or to close a phase without the human's explicit yes at its release gate. Trigger phrases: finish this phase, complete phase X, close the phase, phase done, is the phase done, next phase, finish the branch, raise an MR, open a PR, merge this, land the branch."
+description: "Use this when a phase is finishing or you ask to close one — 'finish this phase', 'complete phase X', 'close the phase', 'is the phase done', 'next phase'. Closing a phase means: land the phase's last feature's branch (raise the MR/PR for the human; merge only on explicit approval; clean up the worktree), verify the phase's exit criteria with evidence, walk the release gate for an explicit human yes, flip the phase status, and open the next phase. You are not allowed to merge on your own initiative (raising an MR is the default, merging is opt-in; silence is not approval), or to close a phase without the human's explicit yes at its release gate. Trigger phrases: finish this phase, complete phase X, close the phase, phase done, is the phase done, next phase, finish the branch, raise an MR, open a PR, merge this, land the branch."
 argument-hint: "Point at the phase being closed, e.g. phase 2, or the branch that closes it — feat/001-auth."
 ---
 
 # Closing a Phase
 
-A phase ends when its **last feature lands** — and closing it is more than landing one branch. This skill is the exit from a phase: it lands that final branch, then verifies the phase against its exit criteria, takes the human's release-gate approval, and opens the next phase. `roadmap`, `deploy`, and `fight` never close a phase; this skill is the only place it happens.
+A phase ends when its **last feature lands** — and closing it is more than landing one branch. This skill is the exit from a phase: it lands that final branch, then verifies the phase against its exit criteria, takes the human's release-gate approval, and opens the next phase. The roadmap, the deploy step, and any workflow command never close a phase; this skill is the only place it happens.
 
-It is also **self-contained**: use it whenever a phase is finishing, whether or not `fight` is driving. If you were only asked to land a single branch that is **not** the phase's last feature, you still start here and stop after step 5 — the phase steps simply don't apply.
+It is also **self-contained**: use it whenever a phase is finishing, whether or not a workflow command is driving. If you were only asked to land a single branch that is **not** the phase's last feature, you still start here and stop after step 5 — the phase steps simply don't apply.
 
 ## The Model
 
@@ -38,7 +38,7 @@ It is also **self-contained**: use it whenever a phase is finishing, whether or 
   phase can close — not the other way around.
 - **Raising an MR is the default; merging is not.** When the branch is done, **raise the MR/PR** for the
   human to review and merge. You do not merge on your own.
-- **Merge requires explicit human approval.** Treat it exactly like `deploy` (`AGENTS.md`): the human
+- **Merge requires explicit human approval.** Treat it exactly like a deploy (`AGENTS.md`): the human
   says "merge it" and you do; silence is not approval. "Looks good" on the design or the diff is **not**
   approval to merge.
 - **Green is the precondition, not the claim.** Before raising or merging, confirm the branch was
@@ -51,13 +51,13 @@ It is also **self-contained**: use it whenever a phase is finishing, whether or 
 - **One branch, one MR.** Per `AGENTS.md`, one feature = one branch = one PR. If the branch carries more
   than its task, stop — that's a scope defect back to `implement`.
 - **Clean up after landing.** Once the branch is merged (or explicitly discarded), remove its worktree
-  (`git-worktrees`) so the workspace doesn't drift.
+  (worktree clean-up) so the workspace doesn't drift.
 - **Always tell the human where it stands.** After raising an MR, report the link and the state (green,
   awaiting review). After merging, say it merged, on whose approval, and what's next.
 - **A phase closes here, or nowhere.** When the last feature of a phase lands, this skill verifies the
   exit criteria against evidence, walks the release gate with the human, flips the phase status, and
   creates the next phase's `status.md` files. It never reorders features or touches `covers` /
-  `depends_on` — those stay `roadmap`'s. And it never closes a phase on a green e2e alone: that gate
+  `depends_on` — those stay the roadmap's. And it never closes a phase on a green e2e alone: that gate
   needs an explicit yes.
 
 ## Procedure
@@ -86,12 +86,12 @@ is the approval: merge, then report. If there is any doubt, raise the MR and ask
 ### 4. Clean up
 
 Once the branch has landed (merged or explicitly discarded), remove its worktree and prune
-(`git-worktrees`): `git worktree remove <path>` then `git worktree prune`. Never force-remove a
+(worktree clean-up): `git worktree remove <path>` then `git worktree prune`. Never force-remove a
 worktree with uncommitted work — stop and ask; it may be the human's in-progress work.
 
 ### 5. Record the landing and report
 
-Append one row to the project ledger `specs/_status.md` (template in the `roadmap` skill): the PR
+Append one row to the project ledger `specs/_status.md` (template in `specs/_roadmap.md`'s templates): the PR
 number, its **phase**, **feature**, and **task**, and a one-line note. Then clear the feature's
 `cycle` in `specs/NNN-slug/status.md` and set `next`. No narrative here — the ledger is a table, not
 a report. Tell the human what landed, on what approval, and what the next task or phase is.
@@ -107,22 +107,22 @@ from each feature's `status.md`, not from the roadmap. If any is not `done`, sto
 
 If they all are:
 
-1. **Verify the exit criteria with evidence** — the phase's tests/demo, the milestone `e2e-testing`
+1. **Verify the exit criteria with evidence** — the phase's tests/demo, the milestone end-to-end
    result, and a smoke result if this phase deploys. Item by item. If you cannot produce evidence for
    one, say which and ask; never tick it because the features merged.
 2. **Walk the release gate with the human** and get an explicit yes. Closing a phase is a gate exactly
    like merge and deploy: a green e2e is not approval, and silence is not approval.
 3. **Record the outcome** in the Phase log of `_roadmap.md` — what shipped, what was cut or moved,
-   what you learned. Do not touch feature rows, `covers`, or `depends_on`: the plan belongs to `roadmap`.
+   what you learned. Do not touch feature rows, `covers`, or `depends_on`: the plan belongs to the roadmap.
 4. **Flip the status** in `_roadmap.md`: the finished phase `done`, the next one `in-progress`.
-   **This skill is the only place a phase becomes `done`** — not `roadmap`, not `deploy`, not `fight`.
+   **This skill is the only place a phase becomes `done`** — not the roadmap, not the deploy step, not a workflow command.
 5. **Create `specs/NNN-slug/status.md`** for every feature of the new phase (`status: todo`,
-   `current_unit: null`, `cycle: 0`, `cycle_cap: 3`, `next: design` — template in the `roadmap` skill).
+   `current_unit: null`, `cycle: 0`, `cycle_cap: 3`, `next: design` — template in `specs/_roadmap.md`'s templates).
    Their `spec.md` already exists; only the cursor is new. Say which ones you created.
 6. **Re-validate the new phase's specs** against `_roadmap.md` and the current PRD. Drifting specs go
-   back to `roadmap` (a delta revision, then its gate two) — do not edit a `spec.md` here.
+   back to the roadmap (a delta revision, then its gate two) — do not edit a `spec.md` here.
 7. **Update `_state.md`** (`current_phase`, `phase_status`, `current_feature`) and hand off to
-   `system-design` for the first ready feature. Standalone: name that step in one line and stop.
+   the design step for the first ready feature. Standalone: name that step in one line and stop.
 
 ## Red Flags
 
@@ -134,11 +134,11 @@ If they all are:
 | "They didn't say don't merge"                        | Silence is not approval. Only an explicit "merge it" unlocks a merge.                      |
 | "It's green locally, that's enough to merge"         | If CI gates the merge candidate, green means green in CI too.                              |
 | "I'll force-push to fix the branch up"               | Never force-push. Merge through the MR; never `git push` a protected branch (`AGENTS.md`). |
-| "I'll leave the worktree, someone may need it"       | Remove it once the branch lands; leave the tree clean (`git-worktrees`).                   |
+| "I'll leave the worktree, someone may need it"       | Remove it once the branch lands; leave the tree clean (worktree clean-up).   |
 | "This branch is a bit big but it's basically one PR" | One branch = one PR. Oversized means two tasks — split it.                                 |
 | "All the features merged, so the phase is done"      | Merged features are not met exit criteria. Verify each one with evidence, and ask.         |
 | "The e2e was green, that's the gate"                 | Green e2e is one input. The release gate needs an explicit yes from the human.             |
-| "I'll close the phase and let roadmap fix the plan"  | Close the phase, never the plan. Feature rows and `covers` stay `roadmap`'s.               |
+| "I'll close the phase and let roadmap fix the plan"  | Close the phase, never the plan. Feature rows and `covers` stay the roadmap's.             |
 
 ## Completion Check
 

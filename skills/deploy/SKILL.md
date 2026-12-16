@@ -6,11 +6,11 @@ argument-hint: "Point at the release, e.g. 'release v0.1' or 'P2 to production'.
 
 # Deploy
 
-`Review` judges the change, `verify` proves the suite green, and `e2e-testing` proves the assembled product works. Deploy is the last node of the spine: it takes that proven artifact and puts it **in front of real users**, where a mistake is costly and hard to undo.
+`Review` judges the change, `verify` proves the suite green, and end-to-end testing proves the assembled product works. Deploy is the last node of the spine: it takes that proven artifact and puts it **in front of real users**, where a mistake is costly and hard to undo.
 
 It is the one phase hardest to reverse and most visible, so it has the strictest gate: **explicit
 human approval, every time.** Like merging a branch, it never happens on your own initiative. Use it
-whether or not `fight` is driving.
+whether or not a workflow command is driving.
 
 ## The Model
 
@@ -29,13 +29,13 @@ Deploy ships **the proven candidate**, not a fresh build. If what you deploy isn
 - A milestone/release is done: e2e green, tests green, branches landed (via the MR, on approval).
 - The human explicitly says to deploy, ship, release, or go live.
 
-**Do NOT use** on your own initiative, without explicit approval, or before the preconditions are met. Do NOT use to _prove_ the product (that's `e2e-testing`) or to merge a branch (that's `closing-a-phase`). Deploy is the step after those, and only on the human's word.
+**Do NOT use** on your own initiative, without explicit approval, or before the preconditions are met. Do NOT use to _prove_ the product (that's end-to-end testing) or to merge a branch (that's the phase-close step). Deploy is the step after those, and only on the human's word.
 
 ## Core Rules
 
 - **Explicit human approval is required — every time.** Per `AGENTS.md`, never deploy on your own. Silence is not approval; "looks good" on a design or diff is not approval. Only a clear "deploy it" unlocks this.
 - **Deploy the proven candidate.** The artifact that runs is the one e2e + tests passed on. Don't deploy "latest" or build fresh at the last second — that ships unproven code.
-- **Green e2e is a precondition.** `e2e-testing` green on the merge candidate, plus the project's declared test command (`AGENTS.md`), gate the deploy.
+- **Green e2e is a precondition.** End-to-end green on the merge candidate, plus the project's declared test command (`AGENTS.md`), gate the deploy.
 - **Have the rollback ready before you start.** Know the last good version and the exact command/step to return to it. A deploy without a rollback is a bet, not a plan.
 - **Smallest reversible step.** Prefer a canary/staged rollout or a behind-a-flag release over an all-at-once flip when the system supports it. Reduce the blast radius.
 - **Smoke the live system, then watch.** After deploy, verify the running system (health, the core journey) — not just that the deploy script exited 0. Keep watching the signals for a window.
@@ -47,7 +47,7 @@ Deploy ships **the proven candidate**, not a fresh build. If what you deploy isn
 
 ### 1. Confirm the gate (before touching production)
 
-Check every precondition and say so: explicit human approval in hand; `e2e-testing` green on the **merge candidate**; the project's test command (`AGENTS.md`) green; all branches landed through reviewed MRs; the rollback step known and written down. If any is not true, **stop** — it isn't deployable.
+Check every precondition and say so: explicit human approval in hand; end-to-end green on the **merge candidate**; the project's test command (`AGENTS.md`) green; all branches landed through reviewed MRs; the rollback step known and written down. If any is not true, **stop** — it isn't deployable.
 
 ### 2. Identify the exact candidate
 
@@ -59,7 +59,7 @@ Run the project's deploy path (its `make deploy`, pipeline, or platform command)
 
 ### 4. Smoke the live system
 
-Against the **real, running** environment, check health and walk the core journey (per `e2e-testing`'s critical few). Confirm the observed version matches the candidate. A green deploy command with a broken live app is a failed deploy.
+Against the **real, running** environment, check health and walk the core journey (the critical few end-to-end journeys). Confirm the observed version matches the candidate. A green deploy command with a broken live app is a failed deploy.
 
 ### 5. Watch, then decide
 
@@ -67,11 +67,11 @@ Watch the error/latency/business signals for an agreed window. If they hold, the
 
 ### 6. Roll back on failure
 
-Return to the last good version with the pre-written step. Confirm the live system is healthy again. The failure goes back to the normal loop — the fix is built and re-proven before the next deploy attempt (use `debugging` if you need the root cause first).
+Return to the last good version with the pre-written step. Confirm the live system is healthy again. The failure goes back to the normal loop — the fix is built and re-proven before the next deploy attempt (debug the root cause first if needed).
 
 ### 7. Record and report
 
-Tag the release. When the milestone closes, append the shipped PRs to `specs/_status.md` and **report the evidence to the human** — the phase itself is closed by `closing-a-phase` at its release gate, never here; do not edit `_roadmap.md` or `_state.md`. Report to the human: the deployed version, the evidence (smoke results, signals watched), on whose approval, and what's next.
+Tag the release. When the milestone closes, append the shipped PRs to `specs/_status.md` and **report the evidence to the human** — the phase itself is closed by the phase-close step at its release gate, never here; do not edit `_roadmap.md` or `_state.md`. Report to the human: the deployed version, the evidence (smoke results, signals watched), on whose approval, and what's next.
 
 ## Red Flags
 
@@ -92,7 +92,7 @@ Tag the release. When the milestone closes, append the shipped PRs to `specs/_st
 A deploy is done correctly when ALL are true:
 
 - [ ] The human gave **explicit approval** to deploy; it was not done on your own initiative.
-- [ ] `e2e-testing` was green on the **merge candidate**, plus the project's declared test command (`AGENTS.md`); all branches landed through reviewed MRs.
+- [ ] End-to-end was green on the **merge candidate**, plus the project's declared test command (`AGENTS.md`); all branches landed through reviewed MRs.
 - [ ] The **exact proven artifact** was deployed (version/tag/image pinned), not a fresh build.
 - [ ] A **rollback** step was known and written down before the deploy started.
 - [ ] The deploy was the **smallest reversible step** the system allows (canary/staged/flag where possible).

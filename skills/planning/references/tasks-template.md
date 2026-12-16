@@ -24,7 +24,7 @@ Status: planned
       depends_on: T1. Size: M.
       Verify: <...>.
 
-## Test strategy (set once per feature by `test-strategy`, in the Plan phase)
+## Test strategy (set once per feature by the test strategy, in the Plan phase)
 
 - Command: <the project's declared test/check command, per `AGENTS.md`>
 - Layers: <e.g. domain logic unit; repositories + route handlers integration; no e2e here>
@@ -73,8 +73,8 @@ requirements get no new tasks.
   line (how you'd confirm it) — a task missing either one isn't sized.
 - Every task traces to an **`AC-n`**; every `AC-n` has at
   least one task with a **named test**. The **`## Test strategy`** section (set once
-  per phase by `test-strategy`, in the Plan phase) names the command, the layers in
-  play, and the shared seams each task's test follows — see `test-strategy`.
+  per phase by the test strategy, in the Plan phase) names the command, the layers in
+  play, and the shared seams each task's test follows.
 - The design, when one exists, sharpens a task's files and boundary but never justifies
   a task on its own. A technical call made without a design is listed under **Plan calls**.
 - Task IDs (`T1`...) are stable within the feature; once assigned, don't renumber.

@@ -13,7 +13,7 @@ Run it once, after the last unit is done, in a fresh session.
 ## When to Run
 
 - Every unit in `tasks.md` is done or parked-with-ruling.
-- Before handing to `closing-a-phase`.
+- Before handing to the phase-close step.
 
 ## Inputs (and nothing else)
 
@@ -49,9 +49,9 @@ session.
    per-unit ones).
 5. **A single fix wave.** Collect every finding, fix in one pass — not a unit-by-unit re-entry. If the
    roll-up turns up more than a handful, the problem is structural: route it and say so.
-6. **Route and hand off**, exactly as a unit review does (code → `implement`, task list → `planning`,
-   design → `system-design`, requirement → `roadmap`, PRD → `brainstorming`). When clean (or
-   Minor-only), hand to `closing-a-phase`.
+6. **Route and hand off**, exactly as a unit review does (code → `implement`, task list → the task plan,
+   design → the design step, requirement → the roadmap, PRD → the brainstorm step). When clean (or
+   Minor-only), hand to the phase-close step.
 
 ## The one exception: a seam needs eyes
 
@@ -102,4 +102,4 @@ Write it to `specs/NNN-slug/review.md`, short — this is a roll-up, not a third
 - [ ] Every acceptance criterion traced to a unit review; gaps named.
 - [ ] Contradictions, duplicated solutions, and unresolved `open` rows checked.
 - [ ] Any code opened was only to settle one specific seam, and that was said.
-- [ ] Findings fixed in a single wave or parked-with-ruling; `review.md` written; handed to `closing-a-phase` only when clean.
+- [ ] Findings fixed in a single wave or parked-with-ruling; `review.md` written; handed to the phase-close step only when clean.
