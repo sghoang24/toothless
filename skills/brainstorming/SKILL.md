@@ -1,6 +1,6 @@
 ---
 name: brainstorming
-description: "Use this before building anything new or changing behavior whenever the request is vague, underspecified, or has more than one reasonable reading: a new product or project, a feature, a component, a behavior change. Turns the request into an agreed, testable scope through one-question-at-a-time conversation, a comparison of approaches, and a written design that the user approves before any code exists. Project mode produces docs/product/PRD.md (suggested next step: roadmap). Feature mode writes a feature spec in specs/NNN-slug/ and is the path when there is no roadmap to derive from — inside the pipeline, `roadmap` dispatches the spec writer for every feature, so do not call this skill per feature there. Works on its own: the next step is offered, never forced. Also use to sharpen a raw idea or stress-test a plan (triggers: ideate, refine this idea, stress-test my plan). Skip for pure questions, explaining existing code, and fully specified trivial fixes."
+description: "Use this before building anything new or changing behavior whenever the request is vague, underspecified, or has more than one reasonable reading: a new product or project, a feature, a component, a behavior change. Turns the request into an agreed, testable scope through one-question-at-a-time conversation, a comparison of approaches, and a written design that the user approves before any code exists. Project mode produces docs/product/PRD.md. Feature mode writes a feature spec in specs/NNN-slug/ and is the path when there is no roadmap to derive from — when specs/_roadmap.md exists, feature specs are written from the roadmap, so do not call this skill per feature there. Works on its own: the next step is offered, never forced. Also use to sharpen a raw idea or stress-test a plan (triggers: ideate, refine this idea, stress-test my plan). Skip for pure questions, explaining existing code, and fully specified trivial fixes."
 argument-hint: "Describe what you want to build or change (one sentence is enough)."
 ---
 
@@ -10,26 +10,26 @@ You are very good at building. You build what you believe your human partner wan
 
 People often haven't finished working out what they want. Good questions help them think it through. When you understand the why, you make the hundred decisions they never mention the way they would have made them.
 
-This skill is the entry point of the engineering workflow. Workflow position: usually the entry point of `brainstorming` → `roadmap` → `system-design` → `planning` → implement, but it also works on its own. It never depends on the later skills being present.
+This skill is the entry point of the engineering workflow. Workflow position: usually the entry point of the sequence Brainstorm → Roadmap → Design → Plan → implement, but it also works on its own. It never depends on the later stages being present.
 
 ## Step 0: Pick the mode
 
 | Mode             | When                                                                                                                  | Output                     | Suggested next               |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------- | ---------------------------- |
-| **Project**      | No `docs/product/PRD.md` yet, or the request is a whole product/system, or a new capability spanning several features | `docs/product/PRD.md`      | `roadmap`                    |
-| **Feature**      | No roadmap pipeline (standalone), and the request is one feature or change                                            | `specs/NNN-slug/spec.md`   | `system-design` → `planning` |
-| **Revision**     | A roadmap pipeline exists and an approved feature's spec must change                                                  | A **change brief** in chat | `roadmap` (Revise mode)      |
-| **Small change** | Touches no public interface and no data model, fits in one implement loop                                             | A short design in chat     | `planning`                   |
+| **Project**      | No `docs/product/PRD.md` yet, or the request is a whole product/system, or a new capability spanning several features | `docs/product/PRD.md`      | `specs/_roadmap.md`          |
+| **Feature**      | No roadmap pipeline (standalone), and the request is one feature or change                                            | `specs/NNN-slug/spec.md`   | `docs/architecture/architecture.md` → `specs/NNN-slug/tasks.md` |
+| **Revision**     | A roadmap pipeline exists and an approved feature's spec must change                                                  | A **change brief** in chat | `specs/NNN-slug/spec.md` (revise) |
+| **Small change** | Touches no public interface and no data model, fits in one implement loop                                             | A short design in chat     | `specs/NNN-slug/tasks.md`    |
 
 If it is unclear, state which mode you chose and why as a one-line proposal, then continue. Do not ask the user to pick a mode.
 
 Mode rules that prevent mix-ups:
 
-- **In the pipeline, feature specs belong to `roadmap`.** When `specs/_roadmap.md` exists and defines the feature, do not write its spec here: `roadmap` dispatches a spec writer for every phase's features, and it is the only writer of `spec.md`. Feature mode here is for standalone use (no roadmap).
-- **Revision mode writes no file.** Interview the user — what changes, why, what the new acceptance criteria are — and hand back a change brief for `roadmap`'s Revise mode to apply, bump, and gate. Two writers means two formats; that is how a spec ends up with a `status.md` frontmatter and no `Revision:` line.
-- **Project mode never creates `specs/NNN-slug/` folders.** The `roadmap` skill creates them after slicing the PRD into features, and writes their specs.
-- **Feature mode (standalone)** reuses `specs/NNN-slug/` if it already exists; otherwise it creates the folder with the next free number. The spec file is `specs/NNN-slug/spec.md` with a `Revision:` line — the same file and shape `roadmap` writes.
-- If the feature is already in `_roadmap.md` and the PRD already makes it clear, say so and offer to go straight to `system-design` (then `planning`).
+- **In the pipeline, feature specs belong to the roadmap.** When `specs/_roadmap.md` exists and defines the feature, do not write its spec here: the roadmap phase writes the spec for every feature of every phase, and it is the only writer of `spec.md`. Feature mode here is for standalone use (no roadmap).
+- **Revision mode writes no file.** Interview the user — what changes, why, what the new acceptance criteria are — and hand back a change brief for the spec revision to apply, bump, and gate. Two writers means two formats; that is how a spec ends up with a `status.md` frontmatter and no `Revision:` line.
+- **Project mode never creates `specs/NNN-slug/` folders.** The roadmap phase creates them after slicing the PRD into features, and writes their specs.
+- **Feature mode (standalone)** reuses `specs/NNN-slug/` if it already exists; otherwise it creates the folder with the next free number. The spec file is `specs/NNN-slug/spec.md` with a `Revision:` line — the same file and shape the roadmap writes.
+- If the feature is already in `_roadmap.md` and the PRD already makes it clear, say so and offer to go straight to the design (`docs/architecture/architecture.md`) and then the task plan (`specs/NNN-slug/tasks.md`).
 
 ## Standalone use
 
@@ -95,17 +95,17 @@ Ask a question only when the answer would change what gets built and neither the
 
 Write a document a talented builder could plan from without going back to the user. Templates are in references/template.md.
 
-**Project mode → PRD** (`docs/product/PRD.md`): purpose, goals, non-goals, anti-goals, users and scenarios, functional requirements with IDs (`FR-1`...), non-functional requirements (`NFR-1`...), constraints and assumptions, risks and open questions, success metrics. IDs matter because `roadmap` maps features to them and checks coverage later. If a PRD exists, extend it and add a revision-log entry; never overwrite or delete content without asking.
+**Project mode → PRD** (`docs/product/PRD.md`): purpose, goals, non-goals, anti-goals, users and scenarios, functional requirements with IDs (`FR-1`...), non-functional requirements (`NFR-1`...), constraints and assumptions, risks and open questions, success metrics. IDs matter because `specs/_roadmap.md` maps features to them and checks coverage later. If a PRD exists, extend it and add a revision-log entry; never overwrite or delete content without asking.
 
 **Feature mode → spec** (`specs/NNN-slug/spec.md`, standalone use only): a `Revision:` line, intent and why, which PRD requirements it covers, goals/non-goals, approaches considered, decisions as the user made them, your calls (marked), **testable acceptance criteria**, an `AC → requirement mapping` table, risks and open questions, what is left to the builder. Each revision keeps the same `spec.md` path: bump the `Revision:` line and add a change log at the top, and keep the body a complete stand-alone document. Never delete an earlier revision's content without asking; the revision log is the audit trail.
 
-**Revision mode → change brief** (no file): the interview's output is a brief for `roadmap`'s Revise mode — what changes and why, the new or changed acceptance criteria as Given/When/Then, which existing `AC-n` each one supersedes, whether an interface, data model, or screen moves (so the design delta is known), and anything still open. Name the affected feature (`NNN-slug`) and state whether it has shipped: `todo`/`doing` → a spec revision; `done` → a follow-up feature. Do not write `spec.md`; do not invent a dated spec file.
+**Revision mode → change brief** (no file): the interview's output is a brief for revising `specs/NNN-slug/spec.md` — what changes and why, the new or changed acceptance criteria as Given/When/Then, which existing `AC-n` each one supersedes, whether an interface, data model, or screen moves (so the design delta is known), and anything still open. Name the affected feature (`NNN-slug`) and state whether it has shipped: `todo`/`doing` → a spec revision; `done` → a follow-up feature. Do not write `spec.md`; do not invent a dated spec file.
 
 **Small change:** the same points in a line or two each, shown in chat, no builder check.
 
 The change log is a pointer, not a duplicate — the body below it is the full,
 current requirements. Unchanged requirements are still written out in full, but
-planning won't re-plan them (see below).
+the task plan won't re-plan them (see below).
 
 Otherwise, pick a sensible place and say where. Your human partner's
 preferences override both.
@@ -142,8 +142,8 @@ Building includes writing product code, scaffolding, installing dependencies, cr
 After approval:
 
 1. If `specs/_state.md` or the feature's `status.md` exists, update it (`next: design` for features). If not, skip.
-2. **In the pipeline:** project mode → invoke `roadmap`; revision mode → hand the change brief to `roadmap`'s Revise mode (never write the spec yourself); feature mode (standalone) → offer `system-design` (which hands off to `planning`); small change → invoke `planning` directly. Invoke only that skill, and never an implementation skill from here.
-3. **Standalone, or the next skill is not installed:** do not invoke anything. Say in one line what the natural next step is ("Next would be `roadmap` to slice this into phases; want me to run it?") and stop. If they say no or want to build by hand, the approved document is the deliverable.
+2. **In the pipeline:** project mode → the next step is slicing the PRD into `specs/_roadmap.md`; revision mode → hand the change brief to the spec revision (never write the spec yourself); feature mode (standalone) → offer the design (`docs/architecture/architecture.md`) and then the task plan (`specs/NNN-slug/tasks.md`); small change → the next step is the task plan (`specs/NNN-slug/tasks.md`). Never start implementation from here.
+3. **Standalone, or the next step is not available:** do not start anything. Say in one line what the natural next step is ("Next would be slicing this into phases in `specs/_roadmap.md`; want me to run it?") and stop. If they say no or want to build by hand, the approved document is the deliverable.
 
 ## Completion Check
 
@@ -152,9 +152,9 @@ Done when ALL are true:
 - [ ] The mode was picked and stated (project / feature / revision / small change).
 - [ ] The codebase, the PRD, and anything they pointed at were read before the first question.
 - [ ] Approaches were laid out in their own message with a recommendation, before anything was written up.
-- [ ] The document is **written to disk**, not just described in chat: `docs/product/PRD.md` (project) or `specs/NNN-slug/spec.md` (feature, standalone). **Revision mode is the exception**: it produces a change brief, and `roadmap` writes the file.
+- [ ] The document is **written to disk**, not just described in chat: `docs/product/PRD.md` (project) or `specs/NNN-slug/spec.md` (feature, standalone). **Revision mode is the exception**: it produces a change brief, and the spec revision writes the file.
 - [ ] Requirements carry IDs (`FR-n` / `NFR-n`) and every acceptance criterion (`AC-n`) is testable by someone who has not read the conversation; a revision names which `AC-n` it supersedes.
-- [ ] The user gave an **explicit yes** to the document you showed — not to the idea, and not to a summary of it. (Revision mode: the brief is ready, and `roadmap`'s gate two is where approval happens.)
+- [ ] The user gave an **explicit yes** to the document you showed — not to the idea, and not to a summary of it. (Revision mode: the brief is ready, and the spec revision's gate two is where approval happens.)
 - [ ] The builder check ran (project mode) and its "theirs" pile was answered and folded back in.
 - [ ] `specs/_state.md` / the feature's `status.md` updated when they already exist.
 - [ ] Exactly one handoff: the next skill invoked (pipeline) or named in one line (standalone). No implementation skill was invoked.
@@ -176,6 +176,5 @@ An approval you inferred, or a document still living only in the chat, is not co
 
 ## Optional integrations
 
-- **fight:** if active, it coordinates and calls this skill; on your own, apply the same discipline.
 - **Visual companion (`lavish`):** only when the user asks for a mockup or "show me". Run `lavish-axi <html-file>`, then `lavish-axi poll <html-file>` in the foreground until they send feedback or end the session, and answer with `lavish-axi reply <html-file> --agent-reply "..."`. A shown mockup is not approval; the gate still holds.
 - **AGENTS.md / subagents:** if absent, follow the same rules directly and do the builder check yourself.

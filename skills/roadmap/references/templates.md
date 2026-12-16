@@ -130,7 +130,7 @@ Revision: YYYY-MM-DD (initial) # later revisions: "(supersedes YYYY-MM-DD)" + ch
 
 ## Left to the builder
 
-<Local choices inside the tasks. Never schema, API shape, or a boundary: those are `system-design`.>
+<Local choices inside the tasks. Never schema, API shape, or a boundary: those are the design step's.>
 ```
 
 Rules for a spec:
@@ -140,8 +140,8 @@ Rules for a spec:
 - Every `AC-n` traces to a `FR-n`/`NFR-n` or a phase exit criterion, and every one appears in the
   mapping table. An unmapped AC is a defect.
 - At most ~8 acceptance criteria. More means the feature should be split — report it, do not split it.
-- `status: spec` means written but not approved; `planning` refuses to run against it. `system-design`
-  and `planning` only trust `status: approved`.
+- `status: spec` means written but not approved; the task plan refuses to run against it. The design
+  and the task plan only trust `status: approved`.
 - A revision is a new `Revision:` line plus a change log at the top; the body stays a complete,
   stand-alone document (never a diff).
 
@@ -192,7 +192,7 @@ updated: YYYY-MM-DD
 ```
 
 `roadmap` creates it (create / revise / replan). One other skill updates it, and only one thing: when
-`closing-a-phase` closes a phase and advances the cursor, it rewrites `current_phase`,
+the phase-close step closes a phase and advances the cursor, it rewrites `current_phase`,
 `phase_status`, and `current_feature`. No other skill writes this file.
 
 ## specs/\_status.md (project PR ledger)
@@ -214,8 +214,8 @@ Updated: YYYY-MM-DD
 | #3  | P1    | 003-price-alerts     | T3   | Binance ingestion + watchlist |
 ```
 
-- **Created by `roadmap`** (header + empty table), **appended by `closing-a-phase`**
-  when a branch lands, and by `deploy` when a phase ships.
+- **Created by `roadmap`** (header + empty table), **appended by the phase-close step**
+  when a branch lands, and by the deploy step when a phase ships.
 - One row per landing. If a feature spans several PRs, it gets several rows; if several tasks land
   in one PR, list the tasks in the Note.
 - **Do not record stage, cycle, the current feature, or a narrative here** — `_state.md` holds the
@@ -239,7 +239,7 @@ notes: |
 ```
 
 Created by `roadmap` at Create mode step 6c (or when a phase advances) for the features of the
-**current phase**. Updated by `system-design`, `planning`, and `development-loop`.
+**current phase**. Updated by the design step, the task plan, and the development loop.
 
 **Missing is recoverable, not fatal.** Every field is either derived from `_roadmap.md` or a constant,
 so any consumer that needs it can create it from the feature's roadmap row without ambiguity —
@@ -250,10 +250,10 @@ see _Ensure, don't assume_ below.
 | File          | Created by                                                                                 | Updated by                                                                                                                                                       |
 | ------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `_roadmap.md` | `roadmap`                                                                                  | `roadmap` (replan / revise); the user approves                                                                                                                   |
-| `_state.md`   | `roadmap`                                                                                  | `roadmap`, and `closing-a-phase` when it closes a phase                                                                                                          |
-| `_status.md`  | `roadmap`                                                                                  | `closing-a-phase` (each landing), `deploy` (phase ship)                                                                                                          |
+| `_state.md`   | `roadmap`                                                                                  | `roadmap`, and the phase-close step when it closes a phase                                                                                                          |
+| `_status.md`  | `roadmap`                                                                                  | the phase-close step (each landing), the deploy step (phase ship)                                                                                                          |
 | `spec.md`     | `roadmap` — via the **spec-writer subagent**, one per phase; gate-two approval by the user | `roadmap` (revision: delta only, then gate two again)                                                                                                            |
-| `status.md`   | `roadmap`; a consumer may create a missing one (see _Ensure, don't assume_)                | `system-design`, `planning`, `development-loop` (`status`, `current_unit`, `next`, `notes`); only the loop increments `cycle`, and only when a unit is sent back |
+| `status.md`   | `roadmap`; a consumer may create a missing one (see _Ensure, don't assume_)                | the design step, the task plan, the development loop (`status`, `current_unit`, `next`, `notes`); only the loop increments `cycle`, and only when a unit is sent back |
 
 ## Status meanings
 
@@ -278,9 +278,9 @@ missing** — a silent create hides a roadmap run that stopped early.
 
 | Skill                   | Ensures for                                      |
 | ----------------------- | ------------------------------------------------ |
-| `planning` (phase mode) | every feature of the phase, before cutting tasks |
-| `development-loop`      | the feature it is about to build                 |
-| `closing-a-phase`       | every feature of the phase it just opened        |
+| the task plan (phase mode) | every feature of the phase, before cutting tasks |
+| the development loop       | the feature it is about to build                 |
+| the phase-close step       | every feature of the phase it just opened        |
 
 Creating one is always safe: the content is derived, never invented, so two skills creating the same
 file produce the same file.
@@ -288,11 +288,11 @@ file produce the same file.
 ## Release gate
 
 When every feature in the phase is `done`, the phase is closed by
-**`closing-a-phase`** — the skill that lands the last feature's branch already holds the
+**The phase-close step** — the step that lands the last feature's branch already holds the
 evidence, so it is the only place a phase becomes `done`. It verifies the exit criteria against that
 evidence, walks this checklist with the human, records the Phase log, flips the phase status, creates
 the next phase's `status.md` files, and updates `_state.md`. Never deploy or tick the gate without
-explicit confirmation; never close a phase from `roadmap`, `deploy`, or `fight`.
+explicit confirmation; never close a phase from `roadmap`, the deploy step, or the workflow command.
 
 ## Sizing check for a feature
 

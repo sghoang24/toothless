@@ -1,6 +1,6 @@
 ---
 name: system-design
-description: "You MUST use this AFTER the spec (and its roadmap) are agreed and BEFORE planning and any implementation. The goal is to orchestrate the Design phase: right-size the design, dispatch an architect (plus a frontend designer when a spec has a UI) with crafted context, reconcile them, review via Lavish, then write docs/architecture/architecture.md (+ docs/design/, and a per-feature design.md) and draw diagrams with archify. The frontend half runs the full `ui-ux-pro-max` workflow, not a style lookup. Designs one feature, or every feature of the current phase in one run, so Phase planning has all its inputs at once. You are not allowed to start coding until the design is agreed. Trigger phrases: system design, architecture, design doc, design the phase, design all features, how should we build this, architecture diagram, ui design, frontend design, design the UI, mockup, screen design."
+description: "You MUST use this AFTER the spec (and its roadmap) are agreed and BEFORE the task plan and any implementation. The goal is to orchestrate the Design phase: right-size the design, dispatch an architect (plus a frontend designer when a spec has a UI) with crafted context, reconcile them, review via Lavish, then write docs/architecture/architecture.md (+ docs/design/, and a per-feature design.md) and draw diagrams with archify. The frontend half runs the full `ui-ux-pro-max` workflow, not a style lookup. Designs one feature, or every feature of the current phase in one run, so the task plan has all its inputs at once. You are not allowed to start coding until the design is agreed. Trigger phrases: system design, architecture, design doc, design the phase, design all features, how should we build this, architecture diagram, ui design, frontend design, design the UI, mockup, screen design."
 argument-hint: "Optional: a feature folder (specs/001-auth/) or 'phase'. Defaults to the current phase in specs/_state.md."
 ---
 
@@ -8,7 +8,7 @@ argument-hint: "Optional: a feature folder (specs/001-auth/) or 'phase'. Default
 
 Planning decides _in what order_ and _in what slices_; the Design phase decides _how the pieces fit together_ and _what the user sees_. This skill is the **orchestrator** of that phase: it right-sizes the work, dispatches it to subagents (an architect and, when there's a UI, a frontend designer), reconciles what comes back, and drives the review to agreement.
 
-It sits at **Design** in the workflow: `Brainstorm -> Roadmap -> Design -> Plan -> Development (loop) -> Deploy`. Design runs on the agreed **spec** and its **roadmap** position, and its output is what `planning` then cuts into tasks. It is **self-contained** — run it whenever a spec is agreed and you're about to design the build, whether or not `fight` is driving. Per `AGENTS.md`, no code without an approved spec — and no implementation starts until the design is agreed. Reviewer/implementer sessions read `docs/architecture/architecture.md` and `docs/design/`, not this conversation.
+It sits at **Design** in the workflow: `Brainstorm -> Roadmap -> Design -> Plan -> Development (loop) -> Deploy`. Design runs on the agreed **spec** and its **roadmap** position, and its output is what the task plan then cuts into tasks. It is **self-contained** — run it whenever a spec is agreed and you're about to design the build. Per `AGENTS.md`, no code without an approved spec — and no implementation starts until the design is agreed. Reviewer/implementer sessions read `docs/architecture/architecture.md` and `docs/design/`, not this conversation.
 
 **Orchestrate, don't do it all inline.** The design work is dispatched to fresh subagents with crafted context — the architect gets [references/architect-prompt.md](./references/architect-prompt.md); the frontend designer gets [references/frontend-design-prompt.md](./references/frontend-design-prompt.md). This skill owns the sequencing, the reconciliation between the two designs, the Lavish review, and the write-up. It never hands its own session history to a subagent.
 
@@ -28,11 +28,11 @@ It sits at **Design** in the workflow: `Brainstorm -> Roadmap -> Design -> Plan 
 
 The system design and the frontend design are **one design, agreed together**. The screens depend on the interfaces; whatever data a screen needs must exist in a contract. Neither is agreed until they reconcile.
 
-The design **consumes** the spec (and the feature's place in the roadmap); it does not re-decide scope, requirements, or order. If design work reveals that a requirement is wrong, stop and send it back — a spec change goes back to `roadmap` (a revision, then gate two). Never quietly redesign around a broken spec.
+The design **consumes** the spec (and the feature's place in the roadmap); it does not re-decide scope, requirements, or order. If design work reveals that a requirement is wrong, stop and send it back — a spec change goes back to the roadmap (a revision, then gate two). Never quietly redesign around a broken spec.
 
 ## One feature or the whole phase
 
-Design runs at one of two scopes, and the phase is the default in the pipeline because `planning` plans the phase in one pass:
+Design runs at one of two scopes, and the phase is the default in the pipeline because the task plan plans the phase in one pass:
 
 - **Feature:** one `spec.md`, one `design.md`, one Lavish review. Use it for a single named feature, a follow-up feature, or a revision that moved an interface.
 - **Phase:** every feature of the current phase, with all its specs approved. Dispatch **one architect per feature, in parallel**, then reconcile across them before the single Lavish review. The point is the **seams between features**: a shared entity, a `make` target, or an interface one feature consumes and another owns must be designed once, by one feature, and referenced by the rest.
@@ -67,18 +67,18 @@ See [references/design-depth.md](./references/design-depth.md) for the tiers in 
 
 ## When to Use
 
-- A spec is agreed (feature mode) and you're about to design _how_ to build it — before `planning` cuts it into tasks.
-- The pipeline reaches Design for a phase: every feature of the current phase has an approved spec — design them **all in one run**, so `planning` can plan the phase in one pass.
+- A spec is agreed (feature mode) and you're about to design _how_ to build it — before the task plan cuts it into tasks.
+- The pipeline reaches Design for a phase: every feature of the current phase has an approved spec — design them **all in one run**, so the task plan can plan the phase in one pass.
 - The change touches more than one component, module, or data store; or introduces an interface other code will depend on.
 - A decision is hard to reverse (schema, API shape, auth model, service boundary) and deserves to be recorded.
 - The spec has a user-facing surface, so the screens need designing before they're built.
 - The user asks for a design doc, an architecture, "how should we build this", "design the UI", or "draw the architecture".
 
-**Do NOT use** for: deciding what to build (brainstorming), grouping features into phases (roadmap), sequencing a feature's tasks (planning), or a trivial one-file change with no interface impact — design that inline in the task.
+**Do NOT use** for: deciding what to build (the brainstorm step), grouping features into phases (the roadmap), sequencing a feature's tasks (the task plan), or a trivial one-file change with no interface impact — design that inline in the task.
 
 ## Inputs
 
-- `specs/NNN-slug/spec.md` — the agreed requirements (`status: approved`; a `status: spec` draft means gate two has not passed — stop and send it back to `roadmap`).
+- `specs/NNN-slug/spec.md` — the agreed requirements (`status: approved`; a `status: spec` draft means gate two has not passed — stop and send it back to the roadmap).
 - `specs/_roadmap.md` + `specs/_state.md` — the feature's phase, dependencies, and place in the order.
 - `AGENTS.md` — conventions (service layer, structure, stack, PR size).
 - `docs/` — existing PRD, ADRs, `architecture/architecture.md`, and `design/` to extend rather than replace.
@@ -97,7 +97,7 @@ See [references/design-depth.md](./references/design-depth.md) for the tiers in 
 - **No business logic in interface/controller layers.** Per `AGENTS.md`, logic lives in the service layer; the design must reflect that.
 - **The design is a proposal until the user agrees.** Always show it as a Lavish mock-review and wait for feedback before writing anything down as final.
 - **Write it down once agreed.** The agreed design lands in `docs/architecture/architecture.md` and `docs/design/`; diagrams are drawn with `archify`. A shown mock is not approval.
-- **No product code before agreement.** Building, scaffolding, and installing dependencies wait — same gate as brainstorming and planning. The UI mock is static and throwaway, not product code.
+- **No product code before agreement.** Building, scaffolding, and installing dependencies wait — same gate as the brainstorm step and the task plan. The UI mock is static and throwaway, not product code.
 
 ## Procedure
 
@@ -149,21 +149,21 @@ Once the design is stable, draw its views with the **`archify`** skill — e.g. 
 
 Write the agreed system design to `docs/architecture/architecture.md` (merged with any existing content, not overwritten). When there's a UI, write the agreed screens, flows, states, and design system to `docs/design/`. Record each genuinely hard-to-reverse decision as an ADR under `docs/architecture/adr/` per `AGENTS.md`. Link the diagram artifacts.
 
-Also write each designed feature's short `specs/NNN-slug/design.md` — the shape of **that** feature's solution (data model, interfaces, flows, screens it touches), linking to `docs/architecture/architecture.md` rather than restating it, or `design: skipped — <reason>` when the spec needs no design. `planning` and the loop read that file when it exists; without it they plan from the acceptance criteria and record the technical calls as plan calls, so a missing one costs precision, not a stop.
+Also write each designed feature's short `specs/NNN-slug/design.md` — the shape of **that** feature's solution (data model, interfaces, flows, screens it touches), linking to `docs/architecture/architecture.md` rather than restating it, or `design: skipped — <reason>` when the spec needs no design. The task plan and the loop read that file when it exists; without it they plan from the acceptance criteria and record the technical calls as plan calls, so a missing one costs precision, not a stop.
 
 ### 9. Gate
 
-Stop at the design. Hand off to Plan only after `docs/architecture/architecture.md` (and `docs/design/` for a UI) reflect the agreed design, the diagrams are drawn, and **every feature in scope** has its `specs/NNN-slug/design.md` (or a recorded skip) — then `planning` cuts them into tasks, whole phase at once. Update each feature's `specs/NNN-slug/status.md` (`next`, `notes`).
+Stop at the design. Hand off to Plan only after `docs/architecture/architecture.md` (and `docs/design/` for a UI) reflect the agreed design, the diagrams are drawn, and **every feature in scope** has its `specs/NNN-slug/design.md` (or a recorded skip) — then the task plan cuts them into tasks, whole phase at once. Update each feature's `specs/NNN-slug/status.md` (`next`, `notes`).
 
 ## Repository Layout
 
 ```
 specs/
-├── _roadmap.md            # phases + features (owned by roadmap)
-├── _state.md              # current phase + feature (owned by roadmap)
-├── _status.md             # landed-PR ledger (owned by roadmap)
+├── _roadmap.md            # phases + features (owned by the roadmap)
+├── _state.md              # current phase + feature (owned by the roadmap)
+├── _status.md             # landed-PR ledger (owned by the roadmap)
 └── NNN-slug/              # one feature
-    ├── spec.md            # approved requirements + AC-n (owned by roadmap)
+    ├── spec.md            # approved requirements + AC-n (owned by the roadmap)
     └── design.md          # shape of THIS feature's solution  <- coordinator writes here
 docs/
 ├── product/PRD.md
@@ -175,7 +175,7 @@ docs/
 ```
 
 - **docs/architecture/architecture.md** answers _how the pieces fit together_; it references the spec, the roadmap, and diagrams rather than duplicating them.
-- **specs/NNN-slug/design.md** is the short, feature-scoped view of that design — what `planning` and the loop read. It links to `architecture.md`; it never restates it.
+- **specs/NNN-slug/design.md** is the short, feature-scoped view of that design — what the task plan and the loop read. It links to `architecture.md`; it never restates it.
 - **docs/design/** answers _what the user sees_ — screens, flows, states, design system, and the static mocks. Only exists when the spec has a UI.
 - **docs/architecture/adr/** holds the decisions that are hard to reverse, with the alternatives that were rejected.
 - **`archify` artifacts** are the diagrams; link them from `docs/architecture/architecture.md`.
@@ -197,14 +197,14 @@ docs/
 | "I opened the Lavish artifact, so we're reviewing"    | Opened ≠ listening. Run `lavish-axi poll` (foreground) and keep it alive, or the browser says "your agent is not listening".            |
 | "I handled the feedback, so I'm done"                 | Handled ≠ replied. Run `lavish-axi reply` (or re-poll with `--agent-reply`) or the board sticks on `Working` and the notes stay open.   |
 | "They said it looks good, so I'll start coding"       | Shown ≠ agreed, and agreed design ≠ approval to build. Wait for the gate.                                                               |
-| "The spec is vague here, I'll design around it"       | Send it back. A spec change goes back to `roadmap` (a new revision, gate two again).                                                    |
+| "The spec is vague here, I'll design around it"       | Send it back. A spec change goes back to the roadmap (a new revision, gate two again).                                                    |
 | "I'll put the logic in the controller, it's faster"   | `AGENTS.md`: business logic lives in the service layer. The design must reflect that.                                                   |
 | "I'll overwrite docs/architecture/architecture.md"    | Extend it. Merge the new design with what's there.                                                                                      |
 | "I'll draw every diagram type to be safe"             | Draw the views this design needs at its tier — not one of each.                                                                         |
 | "I'll design one feature and let the phase wait"      | Phase scope designs them together — one pass, one review, and the cross-feature seams checked once.                                     |
 | "Two features can each define the shared contract"    | One owner per entity, interface, and build target. Two definitions of one contract is the defect phase scope exists to catch.           |
 | "It's a phase, so everything is Deep"                 | Scope decides how many; the tier decides how much. A Light feature in a Deep phase stays Light.                                         |
-| "A feature has no design yet, so planning must wait"  | `planning` can cut tasks from the criteria alone. Design buys precision, not permission.                                                |
+| "A feature has no design yet, so planning must wait"  | The task plan can cut tasks from the criteria alone. Design buys precision, not permission.                                                |
 | "I'll design the feature whose spec is still a draft" | Exclude it and report it. A draft spec has no approved meaning to design against.                                                       |
 
 ## Completion Check
@@ -225,4 +225,4 @@ You are done when ALL are true:
 - [ ] No product code was written; the UI mock is static.
 - [ ] **Every feature in scope** has its `specs/NNN-slug/status.md` updated.
 
-If any box is unchecked, keep designing — do not start planning or building.
+If any box is unchecked, keep designing — do not start the task plan or building.

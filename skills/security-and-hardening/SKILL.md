@@ -8,7 +8,7 @@ argument-hint: "Point at the target, e.g. the login flow, src/api handler, or 'd
 
 Security is not a phase you bolt on at the end — it's a property you build in and then **prove**. This skill hardens code against the ways it actually gets broken, and audits the two surfaces that are easy to forget: the **dependencies** you didn't write and the **personal data** you're trusted with.
 
-It is a **standalone skill**, not a workflow phase and not an automatic stage. You apply it when the work calls for it: hardening a handler, auditing a login flow, triaging a dependency audit, or checking a feature that accepts untrusted data. If you're inside `fight`, its findings flow back through the normal loop (fixes are built test-first and re-verified); standalone, you still fix and prove.
+It is a **standalone skill**, not a workflow phase and not an automatic stage. You apply it when the work calls for it: hardening a handler, auditing a login flow, triaging a dependency audit, or checking a feature that accepts untrusted data. If you're inside a workflow, its findings flow back through the normal loop (fixes are built test-first and re-verified); standalone, you still fix and prove.
 
 This is defensive work: finding and closing vulnerabilities, hardening, and auditing. It never helps build an exploit or attack a system you don't own.
 
@@ -33,7 +33,7 @@ This is defensive work: finding and closing vulnerabilities, hardening, and audi
 - You want a **threat model** for a design, or a security review of a diff.
 
 **Do NOT use** for: non-security code review (that's the loop's `review`), general correctness or tests
-(the loop's `implement`/`verify`), or deciding _what_ to build (`brainstorming`). This skill hardens and
+(the loop's `implement`/`verify`), or deciding _what_ to build (the brainstorm step). This skill hardens and
 audits on demand; it doesn't replace the loop's review or verification.
 
 **Standalone by design.** No orchestrator dispatches it and no phase depends on it. It's a tool you pick up when a change or a milestone warrants a security, dependency, or privacy pass.
@@ -81,7 +81,7 @@ Pick the mode the work needs. They compose — a login flow touches mode 1 and o
 
 ### Then — report and gate
 
-Report findings by severity (Critical / High / Medium / Low), each with location and fix. Critical/High block and go back to `implement`. Record the outcome in the feature's `specs/NNN-slug/status.md` notes (or the review when standalone). If you're inside fight mode, the hardened change then goes through `review` and `verify` like any other work.
+Report findings by severity (Critical / High / Medium / Low), each with location and fix. Critical/High block and go back to `implement`. Record the outcome in the feature's `specs/NNN-slug/status.md` notes (or the review when standalone). If you're inside a workflow, the hardened change then goes through `review` and `verify` like any other work.
 
 ## Red Flags
 

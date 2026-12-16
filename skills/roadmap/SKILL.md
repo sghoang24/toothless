@@ -1,6 +1,6 @@
 ---
 name: roadmap
-description: "Use after the PRD (docs/product/PRD.md) is approved, to slice the project into features, group them into phases, and set up specs/. Produces specs/_roadmap.md, specs/_state.md, the specs/_status.md PR ledger, and — via a spec-writer subagent, one per phase — the full specs/NNN-slug/spec.md for every feature. Reviews the roadmap with Lavish, then the specs with Lavish, before any design starts. Also use to replan when a phase closes or scope changes, and to revise a feature's spec after it is approved (create / replan / revise). It is the only writer of spec.md. Do not use to cut a feature into tasks (that is `planning`), to shape the solution (that is `system-design`), or to explore a vague idea or write the PRD (that is `brainstorming`)."
+description: "Use after the PRD (docs/product/PRD.md) is approved, to slice the project into features, group them into phases, and set up specs/. Produces specs/_roadmap.md, specs/_state.md, the specs/_status.md PR ledger, and — via a spec-writer subagent, one per phase — the full specs/NNN-slug/spec.md for every feature. Reviews the roadmap with Lavish, then the specs with Lavish, before any design starts. Also use to replan when a phase closes or scope changes, and to revise a feature's spec after it is approved (create / replan / revise). It is the only writer of spec.md. Do not use to cut a feature into tasks (that is the task plan), to shape the solution (that is the design), or to explore a vague idea or write the PRD (that is the brainstorm step)."
 argument-hint: "Optional: 'create' (default), 'replan' (phase closed or scope changed), or 'revise <NNN-slug>' (change an approved spec)."
 ---
 
@@ -8,7 +8,7 @@ argument-hint: "Optional: 'create' (default), 'replan' (phase closed or scope ch
 
 Turns an approved PRD into an ordered set of features grouped into phases, **and into one approved spec per feature**, then keeps that plan honest as work finishes.
 
-Workflow position: `brainstorming` (project mode) → **`roadmap`** → `system-design` → `planning` (per feature) → implement → verify → review → deploy → back to `roadmap` (replan). A change to an approved spec re-enters here as **Revise**, then flows on by feature state.
+Workflow position: Brainstorm (project mode) → **Roadmap** → Design → Plan (per feature) → implement → verify → review → deploy → back to Roadmap (replan). A change to an approved spec re-enters here as **Revise**, then flows on by feature state.
 
 Three axes, never mixed:
 
@@ -25,7 +25,7 @@ This skill owns phases, the feature list, **and the feature specs** (written by 
 - A feature's approved spec must change (after the roadmap, mid-build, or after it shipped) — mode **Revise**.
 - The user says "roadmap", "chia phase", "phase review", "what's next", "replan", "đổi spec", or "sửa tính năng".
 
-**Do NOT use** to shape the solution or pick boundaries (that is `system-design`), to cut a feature into tasks (that is `planning`), or to explore a vague idea or write the PRD (that is `brainstorming`, project mode).
+**Do NOT use** to shape the solution or pick boundaries (that is the design), to cut a feature into tasks (that is the task plan), or to explore a vague idea or write the PRD (that is brainstorming, project mode).
 
 ## Inputs
 
@@ -44,14 +44,14 @@ This skill owns phases, the feature list, **and the feature specs** (written by 
 
 ### 1. Preconditions and reading
 
-Read `docs/product/PRD.md`, `docs/architecture/architecture.md` if present, existing code and any existing `specs/`. If the PRD is missing or `status: draft`, stop and invoke `brainstorming` in project mode. Never ask what the PRD or the code already answers.
+Read `docs/product/PRD.md`, `docs/architecture/architecture.md` if present, existing code and any existing `specs/`. If the PRD is missing or `status: draft`, stop and send the user to the brainstorm step in project mode. Never ask what the PRD or the code already answers.
 
 If the PRD lacks requirement IDs (`FR-n`, `NFR-n`), add them as a mechanical edit, log it in the PRD revision log, and tell the user.
 
 ### 2. Slice into features
 
 - Each feature is a **vertical slice**: it delivers behavior someone can observe, not a technical layer. Avoid "build all models", "build all APIs", "build all screens".
-- Size: one feature should fit one `development-loop` run (roughly a day of agent work, at most about 8 acceptance criteria). If a feature feels larger, split it.
+- Size: one feature should fit one development-loop run (roughly a day of agent work, at most about 8 acceptance criteria). If a feature feels larger, split it.
 - **Enabler features** (scaffold, CI, auth/RBAC, shared data model) are allowed when other features depend on them. Name them as enablers and say what they unblock.
 - Each feature gets: ID `NNN-slug` (three digits, global, never reused; kebab-case ASCII), one-line description, `covers` (FR/NFR IDs), `depends_on`.
 - Cross-cutting NFRs (security, observability) either become enabler features or are written as conventions in `docs/architecture/architecture.md` that every feature must follow. Say which.
@@ -105,7 +105,7 @@ Approval of the roadmap is **not** the end of this skill: the human's yes starts
 
 A **consumer** that needs a `status.md` and finds none creates it from the feature's `_roadmap.md` row and says it was missing — see _Ensure, don't assume_ in `references/templates.md`. That is safe because every field is derived, never invented.
 
-**6d. Handoff:** **in the pipeline**, invoke `system-design` for that feature (or `planning` if there is no design skill) and nothing else. **On its own**, invoke nothing — name the next step in one line. Either way, the 6c files exist before you stop.
+**6d. Handoff:** **in the pipeline**, the next step is the design for that feature (or the task plan if there is no design step) and nothing else. **On its own**, start nothing — name the next step in one line. Either way, the 6c files exist before you stop.
 
 ## Replan mode
 
@@ -116,24 +116,24 @@ A **consumer** that needs a `status.md` and finds none creates it from the featu
 5. **Adjust later phases:** reorder, split, add, or drop features. Explain every change in one line each. For a change that alters later phases, get the user's approval in one message.
 6. **Mid-phase change requests:** add a feature to the current phase only if it is needed to meet its exit criteria; otherwise put it in a later phase or the backlog section.
 7. **Re-validate the next phase's specs, then advance.** A phase's specs were written when it was planned, and the roadmap has moved since. Before the phase becomes current, diff each `specs/NNN-slug/spec.md` of that phase against `_roadmap.md` (feature renamed, split, merged, or dropped?) and against the current PRD (a `FR-n`/`NFR-n` it `covers` changed?). Matching specs keep their revision and are marked `status: approved`. Drifting ones get the delta only — the changed acceptance criteria — as a new `Revision:` line with a change log, then go back through gate two. A feature the replan add or recut has no spec yet: dispatch a spec writer for that phase (step 6a) and review it (6b).
-8. **Hand back, do not advance.** Replan never flips a phase to `done` and never opens the next one — **`closing-a-phase`** owns that, because it holds the last landing's evidence and the release gate. When the plan changed, say what changed, then hand the phase's first ready feature back to `system-design` (on its own, name that step in one line and stop). If the phase is finished and only needs closing, say so and stop — closing is `closing-a-phase`'s job.
+8. **Hand back, do not advance.** Replan never flips a phase to `done` and never opens the next one — **closing a phase** owns that, because it holds the last landing's evidence and the release gate. When the plan changed, say what changed, then hand the phase's first ready feature back to the design step (on its own, name that step in one line and stop). If the phase is finished and only needs closing, say so and stop — closing is the phase-close step's job.
 
-If a feature is `blocked` because its spec or the PRD was wrong, send the user to `brainstorming` (project mode when the PRD changes; otherwise fix the spec here through the spec writer), then come back here to replan.
+If a feature is `blocked` because its spec or the PRD was wrong, send the user to the brainstorm step (project mode when the PRD changes; otherwise fix the spec here through the spec writer), then come back here to replan.
 
 ## Revise mode
 
 A spec is approved and the user wants it changed — after the roadmap, mid-build, or after it shipped. **Route on whether the feature has shipped**, per [references/change-requests.md](./references/change-requests.md):
 
-- **`todo` or `doing`** → revise `spec.md` in place. Rewrite it as a complete, stand-alone document (never a diff), bump the `Revision:` line, add a change-log entry (`NEW` / `CHANGED` / `UNCHANGED`), keep AC IDs stable (`AC-n (removed)` for a retired one), set `status: spec`, then re-run **gate two** with Lavish. If the user gave no brief, `brainstorming` (revision mode) interviews them and returns one — it does not write the file.
+- **`todo` or `doing`** → revise `spec.md` in place. Rewrite it as a complete, stand-alone document (never a diff), bump the `Revision:` line, add a change-log entry (`NEW` / `CHANGED` / `UNCHANGED`), keep AC IDs stable (`AC-n (removed)` for a retired one), set `status: spec`, then re-run **gate two** with Lavish. If the user gave no brief, brainstorming (revision mode) interviews them and returns one — it does not write the file.
 - **`done` and shipped** → do **not** edit that spec. Replan and cut a **follow-up feature** (`00N-slug-2`) with its own spec, branch, and PR. The shipped spec, its `review.md`, and its PR are the record of what "correct" meant then.
-- **A shipped behaviour that is simply wrong** → a defect, not a revision: route to `debugging`, or a small follow-up feature if it needs its own PR.
-- **The PRD itself is wrong** → `brainstorming` (project mode) fixes the PRD, then replan and re-run the coverage check.
+- **A shipped behaviour that is simply wrong** → a defect, not a revision: route to a debugging pass, or a small follow-up feature if it needs its own PR.
+- **The PRD itself is wrong** → the brainstorm step (project mode) fixes the PRD, then replan and re-run the coverage check.
 
 Always:
 
 - `roadmap` is the **only writer** of `spec.md`. One writer, one format.
 - **Never create a second dated spec file.** History lives in the `Revision:` line, the change log, and git (`git log -p specs/NNN-slug/spec.md`). If a project has no usable version control, opt into `specs/NNN-slug/history/YYYY-MM-DD-spec.md` snapshots — no skill reads them.
-- The **design can go stale**: if an interface, data model, or screen moved, set the feature's `status.md` `next: design` so `system-design` re-validates the delta at the Light tier. A wording-only revision skips that.
+- The **design can go stale**: if an interface, data model, or screen moved, set the feature's `status.md` `next: design` so the design step re-validates the delta at the Light tier. A wording-only revision skips that.
 - The next plan must update `tasks.md`'s `Spec: … Revision <date>` header, or delta planning cannot tell what moved.
 
 ## Rules
@@ -141,7 +141,7 @@ Always:
 - **Phase detail is lazy, feature existence is not.** Prose detail in `_roadmap.md` covers the current phase; every phase's features are cut with IDs, `covers`, and `depends_on` because their specs depend on it.
 - **Specs are dispatched, never written inline.** One spec-writer subagent per phase, with crafted context from [references/spec-writer-prompt.md](./references/spec-writer-prompt.md) — never this session's history.
 - **Two gates, both real.** Gate one: the human approves the slicing. Gate two: the human approves the specs' acceptance criteria and open questions. Neither is "sounds good" to a summary. A revision re-runs gate two — no shortcut for "it was only one AC".
-- **One writer of `spec.md`.** This skill. `brainstorming` contributes a change brief; a second writer means a second format. A revision re-runs gate two — no shortcut for "it was only one AC".
+- **One writer of `spec.md`.** This skill. The brainstorm step contributes a change brief; a second writer means a second format. A revision re-runs gate two — no shortcut for "it was only one AC".
 - **One source of truth:** `_roadmap.md` for phases and features, `_state.md` for where we are now, `_status.md` for the landed-PR ledger, each `status.md` for one feature, each `spec.md` for what "correct" means. Update them the moment something changes, before moving on.
 - **Never renumber** existing features or requirement IDs.
 - **One question per message** when you must ask; otherwise state your call as a proposal.
@@ -150,7 +150,7 @@ Always:
 
 ## Stage vocabulary (shared with AGENTS.md)
 
-The order a feature moves through: `design` → `plan` → `development-loop` (`implement` <-> `verify` <-> `review`) → `land` → `deploy` → `done` (a feature may also sit at `todo`). This is **not** a field stored in `status.md`: the position is inferred from the feature folder and pointed at by `next`. A review that finds a code issue returns to `implement`; one that finds a requirement issue returns here — `roadmap` writes a spec revision (delta only) and re-runs gate two — a design issue returns to `system-design`, a task-list issue to `planning`. `cycle` increments on each return of the **current task**; past `cycle_cap`, the task is parked with a ruling and the human is asked.
+The order a feature moves through: `design` → `plan` → development loop (`implement` <-> `verify` <-> `review`) → `land` → `deploy` → `done` (a feature may also sit at `todo`). This is **not** a field stored in `status.md`: the position is inferred from the feature folder and pointed at by `next`. A review that finds a code issue returns to `implement`; one that finds a requirement issue returns here — `roadmap` writes a spec revision (delta only) and re-runs gate two — a design issue returns to the design step, a task-list issue to the task plan. `cycle` increments on each return of the **current task**; past `cycle_cap`, the task is parked with a ruling and the human is asked.
 
 ## Red Flags
 
@@ -166,7 +166,7 @@ The order a feature moves through: `design` → `plan` → `development-loop` (`
 | "The feature already shipped, I'll edit its spec"   | A follow-up feature instead. The shipped spec is the record of what was agreed then.            |
 | "It's one AC, I'll skip gate two on the revision"   | One AC changes what "done" means. Gate two is cheap; a wrong AC costs a whole loop.             |
 | "Only wording moved, the design still fits"         | Check interface, data model, screen. If any moved, re-validate the design delta.                |
-| "The phase's features all merged, so I'll close it" | `closing-a-phase` closes a phase — exit criteria with evidence, then your explicit yes.         |
+| "The phase's features all merged, so I'll close it" | Closing a phase is its own step — exit criteria with evidence, then your explicit yes.         |
 | "The phase probably met its exit criteria"          | Verify, or ask.                                                                                 |
 | "The PRD has no IDs, I'll skip coverage"            | Add IDs, then check coverage.                                                                   |
 | "The roadmap is approved, so I'm done"              | Approval starts step 6. Without the specs and 6c's files the run is incomplete.                 |
@@ -184,10 +184,10 @@ The order a feature moves through: `design` → `plan` → `development-loop` (`
 - [ ] `specs/_status.md` exists with its header and empty ledger table.
 - [ ] The **current phase's** features each have `specs/NNN-slug/status.md` (`status: todo`, `current_unit: null`, `cycle: 0`, `cycle_cap: 3`, `next: design`). A later phase's feature has `spec.md` and no `status.md` yet — that is expected.
 - [ ] No `design.md` or `tasks.md` was written here, and no code was touched.
-- [ ] The handoff was made (pipeline: `system-design` for the current feature; standalone: the next step named in one line).
+- [ ] The handoff was made (pipeline: the design step for the current feature; standalone: the next step named in one line).
 
 **Revise mode** is complete when: the change was routed by feature state (`todo`/`doing` → revise; `done` → follow-up feature; PRD wrong → project mode); `spec.md` was rewritten as a stand-alone document with a bumped `Revision:` and a `NEW`/`CHANGED`/`UNCHANGED` change log; AC IDs stayed stable; gate two approved the changed criteria and `status` is back to `approved`; and a design touching an interface, data model, or screen sent the feature to `next: design`. No second dated spec file was created.
 
-**No mode here closes a phase.** Marking a phase `done` and opening the next one is `closing-a-phase`'s step 6, after the human approves the release gate.
+**No mode here closes a phase.** Marking a phase `done` and opening the next one is the phase-close step's job, after the human approves the release gate.
 
 Missing `spec.md` for any feature, or `_state.md` / `_status.md`, or a `status.md` for a **current-phase** feature, means the run stopped early: finish step 6 before reporting anything as done.

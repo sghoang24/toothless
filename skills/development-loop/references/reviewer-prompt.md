@@ -52,7 +52,7 @@ end on its stop rule.
 1. Read only the **verdict** and the **gate table** — that is the routing decision. Open findings only
    for the lens that flipped.
 2. A flipped `code`, `ui`, or `ux` row → back to `implement` (cycle). A flipped `security` row at
-   Critical/Important also blocks; if it needs the deep audit, hand it to `security-and-hardening`
+   Critical/Important also blocks; if it needs the deep audit, hand it to the milestone security audit
    rather than expanding this review.
 3. A `flip` on an `n/a` row is the finding to take seriously: the implementer hid a real surface behind
    a not-applicable.

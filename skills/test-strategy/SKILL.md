@@ -1,16 +1,16 @@
 ---
 name: test-strategy
-description: "You MUST use this as part of the Plan phase, after the tasks are cut, to settle the feature's test strategy once. The goal is to decide, across the feature's tasks, what to test, at which layer (unit / integration), the mocking boundary, determinism, coverage that matters, and the project's declared test command. E2E belongs to the milestone (`e2e-testing`), not the feature. You are not allowed to treat a flaky test as noise (it's a defect) or to assume the command. Trigger phrases: test strategy, what should I test, unit vs integration, should I mock this, flaky test, test plan."
+description: "You MUST use this as part of the Plan phase, after the tasks are cut, to settle the feature's test strategy once. The goal is to decide, across the feature's tasks, what to test, at which layer (unit / integration), the mocking boundary, determinism, coverage that matters, and the project's declared test command. E2E belongs to the milestone, not the feature. You are not allowed to treat a flaky test as noise (it's a defect) or to assume the command. Trigger phrases: test strategy, what should I test, unit vs integration, should I mock this, flaky test, test plan."
 argument-hint: "Point at the feature, e.g. specs/001-auth/ (its tasks.md), or a behavior you're unsure how to test."
 ---
 
 # Test Strategy
 
-`planning` slices a feature into tasks; the loop's `implement` writes the test **first** for one behavior and watches it fail, then proves the whole suite **green** with fresh evidence in its report. None of them owns the question above the feature's tasks: **what deserves a test, at which layer, and against what boundary — for this whole feature.** That is this skill.
+The task plan slices a feature into tasks; the loop's `implement` writes the test **first** for one behavior and watches it fail, then proves the whole suite **green** with fresh evidence in its report. None of them owns the question above the feature's tasks: **what deserves a test, at which layer, and against what boundary — for this whole feature.** That is this skill.
 
-It is the strategy layer for the tests of **one feature** — mostly **unit** and **integration** — settled **once, inside the Plan phase, after the tasks are cut and before the `development-loop` begins**. A strategy re-decided on every task drifts and overlaps; settled per feature, the tests stay coherent as a suite. **End-to-end is not a feature concern**; assembled-product journeys are owned by `e2e-testing` and run at a milestone/release, not on every feature. This skill tells you which unit/integration tests each of the feature's tasks must write, so `implement` has the right ones to build and prove; it doesn't gate releases (that's `e2e-testing`).
+It is the strategy layer for the tests of **one feature** — mostly **unit** and **integration** — settled **once, inside the Plan phase, after the tasks are cut and before the development loop begins**. A strategy re-decided on every task drifts and overlaps; settled per feature, the tests stay coherent as a suite. **End-to-end is not a feature concern**; assembled-product journeys are owned by the milestone end-to-end run, not on every feature. This skill tells you which unit/integration tests each of the feature's tasks must write, so `implement` has the right ones to build and prove; it doesn't gate releases (that's the milestone end-to-end run).
 
-**Self-contained.** Use it to set a feature's test strategy, whether or not `fight` is driving; `fight`/`planning` simply call it when they're active.
+**Self-contained.** Use it to set a feature's test strategy, whether or not a workflow command is driving; a workflow command or the task plan simply calls it when they're active.
 
 ## The Model
 
@@ -34,17 +34,17 @@ The layer is chosen by **what the test must prove**, not by habit. The more of t
 - When judging whether a feature is covered enough — at review, or before a release.
 - When the project has no declared test command and you need to find it.
 
-**Do NOT use** per task — a strategy re-decided on every task drifts and overlaps; settle it once for the feature. Not as the test-first ritual itself (that's `implement`, which also holds the green-evidence bar), or for the assembled-product release check (that's `e2e-testing`, run at a milestone). This skill decides the feature's unit/integration strategy; those steps _do_, _prove_, and _release-gate_ it.
+**Do NOT use** per task — a strategy re-decided on every task drifts and overlaps; settle it once for the feature. Not as the test-first ritual itself (that's `implement`, which also holds the green-evidence bar), or for the assembled-product release check (that's the milestone end-to-end run). This skill decides the feature's unit/integration strategy; those steps _do_, _prove_, and _release-gate_ it.
 
 ## When it runs vs. the loop
 
 | Scope               | What runs                                                       | Owned by      | When                                       |
 | ------------------- | --------------------------------------------------------------- | ------------- | ------------------------------------------ |
 | **Plan phase**      | The phase's (or feature's) unit + integration strategy          | this skill    | once, after tasks are cut, before the loop |
-| **Loop (per unit)** | `implement` writes tests, proves them green, and fills the gate | the loop      | every unit, in `development-loop`          |
-| **Milestone**       | End-to-end journeys on the assembled product                    | `e2e-testing` | before a release/deploy                    |
+| **Loop (per unit)** | `implement` writes tests, proves them green, and fills the gate | the loop      | every unit, in the development loop        |
+| **Milestone**       | End-to-end journeys on the assembled product                    | the milestone end-to-end run | before a release/deploy     |
 
-This skill is **set up once, in Plan** — it is not a loop step. The `development-loop` only runs `implement -> review`; the strategy they follow was settled here. Do not write e2e tests per feature — they're slow, brittle, and belong to the milestone gate. A feature proves its behaviors at the unit/integration layer; the assembled system is proven once, at the milestone.
+This skill is **set up once, in Plan** — it is not a loop step. The development loop only runs `implement -> review`; the strategy they follow was settled here. Do not write e2e tests per feature — they're slow, brittle, and belong to the milestone gate. A feature proves its behaviors at the unit/integration layer; the assembled system is proven once, at the milestone.
 
 ## The Layers
 
@@ -54,7 +54,7 @@ Choose the lowest layer that proves the behavior. Push a test up a layer only wh
 | --------------- | ---------------------------------------------- | ----------------------------------------- | ------------------------------------- |
 | **Unit**        | One function/module, dependencies faked        | Pure logic, branches, edge cases          | Fast, most of the suite               |
 | **Integration** | A few real components together (+ real store)  | The seams: DB, queue, HTTP client, wiring | Where units meet                      |
-| **End-to-end**  | The whole assembled system (see `e2e-testing`) | Critical user journeys hold together      | The critical few — **milestone only** |
+| **End-to-end**  | The whole assembled system                     | Critical user journeys hold together      | The critical few — **milestone only** |
 
 The shape is a pyramid, not a diamond: most tests are unit, some integration, few e2e. An inverted suite (mostly slow e2e) gets skipped and proves little. Per-feature work lives in the top two rows; the bottom row is the milestone gate.
 
@@ -84,7 +84,7 @@ List the behaviors the feature's acceptance criteria (`AC-n`) demand — one lin
 
 ### 3. Pick the layer for each behavior
 
-For each behavior ask: **what is the cheapest layer that still proves it?** Pure logic → unit. A real seam (stores, transports, wiring) → integration. A user-visible path across components is **e2e and belongs to the milestone** (`e2e-testing`), not the feature. Don't push a unit-shaped behavior up to e2e for comfort. Read the layers over the feature's whole suite, so one seam isn't tested three times.
+For each behavior ask: **what is the cheapest layer that still proves it?** Pure logic → unit. A real seam (stores, transports, wiring) → integration. A user-visible path across components is **e2e and belongs to the milestone**, not the feature. Don't push a unit-shaped behavior up to e2e for comfort. Read the layers over the feature's whole suite, so one seam isn't tested three times.
 
 ### 4. Decide the boundaries
 
@@ -98,7 +98,7 @@ When a whole phase was planned in one run, the **command and shared seams are de
 
 ### 6. Hand the strategy to the loop
 
-The strategy is now written down; the Plan phase is done. In the `development-loop`, `implement` writes each task's test first (RED-GREEN-REFACTOR), proves the suite green, and fills the gate; `review` judges the diff — all following the strategy recorded here. This skill sets the strategy; it does not write the tests.
+The strategy is now written down; the Plan phase is done. In the development loop, `implement` writes each task's test first (RED-GREEN-REFACTOR), proves the suite green, and fills the gate; `review` judges the diff — all following the strategy recorded here. This skill sets the strategy; it does not write the tests.
 
 ### 7. Keep it honest and live
 

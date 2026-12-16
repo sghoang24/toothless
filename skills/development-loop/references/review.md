@@ -21,13 +21,13 @@ Crafted context only — never the author's session history.
 
 ## Right-size the review (read this first)
 
-A review's cost is mostly fixed — the fresh session, the context, the report — so a five-line diff otherwise pays the same as a two-hundred-line one. **Depth is a dial here too**, exactly as in `system-design`'s design tiers. Pick the tier from the diff before reading it, and say which you chose.
+A review's cost is mostly fixed — the fresh session, the context, the report — so a five-line diff otherwise pays the same as a two-hundred-line one. **Depth is a dial here too**, exactly as in the design step's tiers. Pick the tier from the diff before reading it, and say which you chose.
 
 | Tier         | Choose when                                                                                          | The review does                                                                                                                     |
 | ------------ | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | **Light**    | ≤ ~50 lines, 1–2 files, **no contract change** (no interface, schema, API, config key, or migration) | Diff read once, the four gate rows confirmed or flipped at a glance, **three-line report**: verdict + gate + findings.              |
 | **Standard** | Anything that changes a contract, exceeds ~50 lines, or more than 2 files                            | The full pass below, full report shape.                                                                                             |
-| **Deep**     | Auth, money, data migration or loss, secrets, concurrency                                            | Standard, plus the failure paths walked explicitly — and note that `security-and-hardening` owns the security audit, not this pass. |
+| **Deep**     | Auth, money, data migration or loss, secrets, concurrency                                            | Standard, plus the failure paths walked explicitly — and note that the milestone security audit owns the deep pass, not this one. |
 
 Rules of thumb:
 
@@ -66,7 +66,7 @@ Keep it proportional: a one-line fix earns a glance at each lens, not a paragrap
 
 **Flipping a row:** mark it `flip` with severity and file:line. Flip an `n/a` when the diff contradicts it — a trust boundary touched under `n/a: no trust boundary` is a finding, and it is the gap a hidden `n/a` exists to cover.
 
-**Security is the diff, not the audit.** Scan only what this unit changed. Threat models, dependencies, and privacy are `security-and-hardening`'s job at a milestone — name it in one line and move on.
+**Security is the diff, not the audit.** Scan only what this unit changed. Threat models, dependencies, and privacy are the milestone security audit's job — name it in one line and move on.
 
 **One verdict, the worst row.** There are not four verdicts, and a green code lens does not dilute a Critical security row. The controller routes on that single verdict and increments one cycle.
 
@@ -127,7 +127,7 @@ The Gate table is the report's core — a reader should see all four lens status
 
 ## Route and record
 
-The controller routes; the reviewer only names where the problem lives: code → `implement`, task list → `planning`, design → `system-design`, requirement → `roadmap` (delta revision, then gate two), PRD → `brainstorming`.
+The controller routes; the reviewer only names where the problem lives: code → `implement`, task list → the task plan, design → the design step, requirement → the roadmap (delta revision, then gate two), PRD → the brainstorm step.
 
 - **Sending back:** increment `cycle` (only a send-back increments it), set `next`, add a one-line note. At `cycle_cap`, park with a ruling and ask the human.
 - **Clean or minor-only:** the unit is done. The branch lands once per feature, after the final review.

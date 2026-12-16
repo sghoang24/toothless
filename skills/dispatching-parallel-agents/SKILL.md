@@ -8,14 +8,14 @@ argument-hint: "Point at the independent tasks, e.g. specs/002-search T1-T4, or 
 
 One agent working tasks in sequence is safe but slow. Several agents working at once is fast but collides — same files, same working tree, same index. This skill is the safe way to fan out: **independent tasks, one isolated workspace each, results merged one at a time.**
 
-This skill is **self-contained** — use it whenever you (or a coordinator) are running several independent tasks at once, whether or not the `fight` workflow is in play. `fight` is one caller: when it's active, it coordinates and calls this skill; when it isn't, you apply the same pattern directly. It never applies to a single task — that's the loop's `implement` in place.
+This skill is **self-contained** — use it whenever you (or a coordinator) are running several independent tasks at once, whether or not a workflow command is in play. A workflow command is one caller: when it's active, it coordinates and calls this skill; when it isn't, you apply the same pattern directly. It never applies to a single task — that's the loop's `implement` in place.
 
 ## The Model
 
 | Thing            | What it is                                                        | Where it lives                                     |
 | ---------------- | ----------------------------------------------------------------- | -------------------------------------------------- |
-| **Coordinator**  | The session that dispatches, tracks, and merges. Owns the result. | whoever is coordinating (e.g. `fight` when active) |
-| **Agent**        | One task in its own worktree + branch + context.                  | `git-worktrees`                                    |
+| **Coordinator**  | The session that dispatches, tracks, and merges. Owns the result. | whoever is coordinating (e.g. a workflow command)  |
+| **Agent**        | One task in its own worktree + branch + context.                  | a worktree + branch per agent                      |
 | **Task**         | One reviewable PR (≈300 lines). The unit that fans out.           | `specs/NNN-slug/tasks.md`                          |
 | **Independence** | No shared files, no dependency, no ordering between two tasks.    | the precondition for fan-out                       |
 
@@ -29,7 +29,7 @@ This skill is **self-contained** — use it whenever you (or a coordinator) are 
 ## Core Rules
 
 - **Independence is the precondition, not a nice-to-have.** No shared files, no shared interface, no ordering. If a dependency exists, dispatch only the independent ones; the rest wait.
-- **One worktree and branch per agent.** They cannot share a working tree — the index collides. Use `git-worktrees`; one `feat/NNN-slug` branch each.
+- **One worktree and branch per agent.** They cannot share a working tree — the index collides. Create a worktree per agent; one `feat/NNN-slug` branch each.
 - **Crafted context, never your own history.** Each agent gets its task, the spec, the design pointers, and its branch — not the whole session.
 - **You own the result.** An agent's "success" is a claim; check the diff and verify. Never report an agent's result as fact unverified.
 - **Merge is sequential.** Work in parallel; land one PR at a time. Resolve each branch to green before starting the next merge.
@@ -44,7 +44,7 @@ For each candidate task, check: does it touch files another candidate touches? d
 
 ### 2. Give each agent its workspace
 
-Create one worktree + branch per task (`git-worktrees`, `feat/NNN-slug` per `AGENTS.md`). Confirm each has a clean baseline before work starts.
+Create one worktree + branch per task (`feat/NNN-slug` per `AGENTS.md`). Confirm each has a clean baseline before work starts.
 
 ### 3. Prepare crafted context per agent
 

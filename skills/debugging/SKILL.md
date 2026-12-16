@@ -8,7 +8,7 @@ argument-hint: "Describe the symptom, e.g. 'specs/001-auth T3 test fails' or 'ch
 
 The loop builds, reviews, and verifies. When something is **broken** — a failing test, a crash, an unexplained regression — treating the symptom is how the same bug comes back. This skill is a **standalone debugging practice**: find the **root cause** first, then fix it. Reach for it whenever there's a bug to chase; it stands on its own and does not depend on any workflow.
 
-It is a discipline you apply on demand, alongside whatever workflow you happen to be in. If you're inside `fight`, the fix flows back through the normal loop (built test-first and re-verified); standalone, you still fix test-first and prove it. Either way, this skill owns _how_ you find the cause — not when.
+It is a discipline you apply on demand, alongside whatever workflow you happen to be in. If you're inside a workflow, the fix flows back through the normal loop (built test-first and re-verified); standalone, you still fix test-first and prove it. Either way, this skill owns _how_ you find the cause — not when.
 
 ## The Model
 
@@ -29,7 +29,7 @@ The core discipline: **you do not understand the bug until you can reproduce it 
 - You're about to "just try" a fix — stop and run this instead.
 - The user says **"debug this"**, **"why is this failing"**, or **"find the root cause"**.
 
-**Do NOT use** to design new behavior (that's `brainstorming`/`system-design`), to write the fix as a feature (that's the loop's `implement`), or to simply _confirm_ a fix once the cause is known (that's `verify`/running the tests). Debugging finds the cause; the fix is then built and proven.
+**Do NOT use** to design new behavior (that's the brainstorm step or the design step), to write the fix as a feature (that's the loop's `implement`), or to simply _confirm_ a fix once the cause is known (that's `verify`/running the tests). Debugging finds the cause; the fix is then built and proven.
 
 **Standalone by design.** This skill needs no orchestrator and gates no phase — it's a tool you pick up whenever there's a bug to chase, inside or outside any workflow.
 
@@ -50,7 +50,7 @@ A fix written before the cause is understood is a guess. Guesses pass by luck, s
 - **Read the actual error.** The full stack trace, the real assertion diff, the log line — not your memory of what it usually is. The bug is usually in what you skipped.
 - **Bisect when the cause is hidden.** `git bisect`, disabling half the inputs, narrowing the failing case — halving the search beats reading everything.
 - **A fix ships with its regression test.** The fix's test fails without it and passes with it. That test is proof the cause was real.
-- **Stop and ask when the cause is out of scope.** If the real cause is a spec/plan/design defect, don't patch around it — send it back (`brainstorming`/`planning`/`system-design`).
+- **Stop and ask when the cause is out of scope.** If the real cause is a spec/plan/design defect, don't patch around it — send it back to the step that owns it (the brainstorm step, the task plan, or the design).
 
 ## Procedure
 
@@ -80,7 +80,7 @@ Repeat 3–4 until you can name the specific line/decision that produces the sym
 
 ### 6. Fix it test-first, then prove it
 
-With the cause named, write the fix **test-first**: the failing test from step 2 is the RED, the fix makes it GREEN. The fix must include the regression test — it fails without the fix and passes with it. Then prove the green with fresh evidence (the loop's `verify` gate). If you're inside fight mode, the fix continues through the normal loop; if not, you still commit the fix with its regression test.
+With the cause named, write the fix **test-first**: the failing test from step 2 is the RED, the fix makes it GREEN. The fix must include the regression test — it fails without the fix and passes with it. Then prove the green with fresh evidence (the loop's `verify` gate). If you're inside a workflow, the fix continues through the normal loop; if not, you still commit the fix with its regression test.
 
 ## Red Flags
 

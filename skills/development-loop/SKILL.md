@@ -6,11 +6,11 @@ argument-hint: "Point at the feature, e.g. specs/001-auth/ (its tasks.md)"
 
 # Development Loop
 
-`planning` cuts a feature into tasks; `test-strategy` settles how they are tested. This skill drives those tasks to landed code — one **unit** at a time, each built test-first and reviewed by a fresh session.
+The task plan cuts a feature into tasks; the test strategy settles how they are tested. This skill drives those tasks to landed code — one **unit** at a time, each built test-first and reviewed by a fresh session.
 
 **Two steps: `implement -> review`.** There is no `verify` stage and no verifier subagent — the implementer proves the work green in its own report, and the controller reads that evidence. The proof itself lives in a **four-lens gate** (`code`, `security`, `ui`, `ux`) the implementer fills and the reviewer confirms.
 
-**Self-contained.** Use it to build any feature with an approved task list, whether or not `fight` is driving; `fight` simply calls it when it's active. It is the loop's single source of truth: the cycle cap, the transitions, and the dispatch rules live here, not in `fight` and not in the steps below.
+**Self-contained.** Use it to build any feature with an approved task list, whether or not a workflow command is driving. It is the loop's single source of truth: the cycle cap, the transitions, and the dispatch rules live here, not in the workflow command and not in the steps below.
 
 **The loop runs per unit, not per feature.** One cycle = one unit taken through `implement -> review`. A **unit** is what one dispatch covers: a single task, or a batch of small same-shape tasks (see _Batching_). A feature with eight tasks runs the loop up to eight times, fewer when tasks batch.
 
@@ -33,7 +33,7 @@ One unit = **one** implementer dispatch and **one** reviewer dispatch. For a sin
 
 ### The two steps and the gate
 
-The step names are the shared vocabulary across the pack. Other skills say "back to `implement`" or "`review` judges the diff" — they mean these:
+The step names are the shared vocabulary across the pack. Other steps say "back to `implement`" or "`review` judges the diff" — they mean these:
 
 | Step          | What it does                                                      | Reference                 |
 | ------------- | ----------------------------------------------------------------- | ------------------------- |
@@ -59,7 +59,7 @@ Every unit is judged on four lenses; the implementer fills each row and the revi
 
 The gate is **small on purpose**: a row is one line plus its evidence, not a paragraph. A backend task's `ui`/`ux` rows are `n/a: no user-facing surface` — that is a valid answer, not a failure, and it does not go back to the implementer.
 
-**Security here is the diff, not the audit.** This lens scans what the unit just changed — injection, missing authz, a leaked secret, unsafe deserialization. The deeper work (threat model, dependency tree, privacy) is `security-and-hardening`, a standalone pass at a milestone, not this loop.
+**Security here is the diff, not the audit.** This lens scans what the unit just changed — injection, missing authz, a leaked secret, unsafe deserialization. The deeper work (threat model, dependency tree, privacy) is the milestone security audit, a standalone pass, not this loop.
 
 **The verdict is the worst lens.** Route on the single worst row across the four; there are not four verdicts. That is what keeps the cycle cap meaningful and the send-back unambiguous.
 
@@ -67,7 +67,7 @@ The gate is **small on purpose**: a row is one line plus its evidence, not a par
 
 - An approved task list exists (`specs/NNN-slug/tasks.md`), the design is agreed, and at least one task is unbuilt.
 
-**Do NOT use** to decide what to build (`brainstorming`), slice features into phases (`roadmap`), design the system (`system-design`), cut a feature into tasks (`planning`), settle the test strategy (`test-strategy`), or land the branch (`closing-a-phase` — the loop exits into it). Do not use it for a single task with no feature context; that is still the loop, but say so and run one cycle.
+**Do NOT use** to decide what to build (the brainstorm step), slice features into phases (the roadmap), design the system (the design step), cut a feature into tasks (the task plan), settle the test strategy, or land the branch (the phase-close step — the loop exits into it). Do not use it for a single task with no feature context; that is still the loop, but say so and run one cycle.
 
 ## Core Rules
 
@@ -78,7 +78,7 @@ The loop's hard gates. Detail lives in the references, not here.
 - **No unit skips the gate or the review.** All four rows answered, and a fresh session judges the diff. "Trivial" is not an exemption — a run of trivial tasks is a batch.
 - **The reviewer is a fresh session** — never the author's, never one the implementer spawned.
 - **The references own the detail; do not restate or relax it.** The reviewer's limits, tiers, and report shape are in `references/review.md`; the brief/report/context-pack contract is in `references/brief-and-report.md`.
-- **No branch without approval to land.** `closing-a-phase` raises the MR/PR; merging needs explicit human approval.
+- **No branch without approval to land.** The phase-close step raises the MR/PR; merging needs explicit human approval.
 
 ## Batching
 
@@ -88,7 +88,7 @@ A run of small, same-shape work — the same mechanical edit across files — is
 
 **Guards:** a member that is big, risky, or ambiguous gets pulled out and dispatched alone — a batch must not let a hard task hide among easy ones. The whole batch goes back together on a Critical/Important finding. The cap is per unit, so batching six tasks buys three cycles for the batch, not eighteen.
 
-Batching is **one** agent on **one** branch; `dispatching-parallel-agents` is several agents on several branches. They compose.
+Batching is **one** agent on **one** branch; parallel dispatch is several agents on several branches. They compose.
 
 ### Reviewing small units together
 
@@ -106,7 +106,7 @@ This is not batching (batching is one _implementer_ dispatch). Each unit is stil
 
 Read `specs/_state.md` (current phase/feature) and the feature's `specs/NNN-slug/status.md` (`status`, `current_unit`, `cycle`, `cycle_cap`, `next`, `notes`). If that file is missing, create it from the feature's `_roadmap.md` row before starting, and say so. Read `specs/NNN-slug/tasks.md` — the task list, each task's `Verify:` line, and the feature's `## Test strategy` section. Read the spec (`specs/NNN-slug/spec.md`, `status: approved`) and the parts of `docs/architecture/architecture.md` the tasks touch.
 
-If a task has no outcome or nothing to verify against, it is not sized: send it back to `planning` before building anything.
+If a task has no outcome or nothing to verify against, it is not sized: send it back to the task plan before building anything.
 
 Then group the pending tasks into units: keep every task that needs its own judgment, tests, or review surface as a unit of one, and batch the runs of small same-shape work (see _Batching_).
 
@@ -124,7 +124,7 @@ For each unit, in `depends_on` order (a batch is ready only when every member is
 2. **Build the brief and dispatch the implementer.** Extract the unit's requirements to a brief file (see `references/brief-and-report.md`) and dispatch **one** fresh implementer subagent with `references/implementer-prompt.md`. Give it the brief, the interfaces earlier units created, the global constraints, and the report-file path. Never the session's history, never the whole plan.
 3. **Read the report and check the gate.** The implementer returns a short status (`DONE`, `DONE_WITH_CONCERNS`, `BLOCKED`, `NEEDS_CONTEXT`) and a report file carrying the four lens rows and the test evidence. On `BLOCKED` or `NEEDS_CONTEXT`, answer the question and re-dispatch rather than guessing. Treat the report as claims: check the diff, re-run anything you doubt. A green row without evidence, a missing row, or an `n/a` with no reason → back to `implement` (cycle).
 4. **Review the unit.** Generate the diff for `BASE..HEAD` and dispatch **one** fresh reviewer subagent with `references/reviewer-prompt.md` and `references/review.md`. Give it the feature's **context pack** (`review-context.md`) and the implementer's gate table. The reviewer confirms or flips each of the four rows and returns **one** verdict, the worst lens. For a batch, the reviewer sees every member's files — the review is looser on nothing, only fewer in number. Never the author's session, and each unit writes its **own** `unit-<N>-review.md` — never one shared file, or the roll-up loses the earlier verdicts. When the next unit is small, adjacent, and contract-free, review the two together in one dispatch (see _Reviewing small units together_).
-5. **Route the outcome.** Findings in the code → `implement`. Findings in the task list → `planning`. Findings in the design → `system-design`. Findings in the requirement → `roadmap` (a spec revision, delta only, then its Lavish gate again); only if the PRD itself is wrong does it go to `brainstorming`.
+5. **Route the outcome.** Findings in the code → `implement`. Findings in the task list → the task plan. Findings in the design → the design step. Findings in the requirement → the roadmap (a spec revision, delta only, then its Lavish gate again); only if the PRD itself is wrong does it go to the brainstorm step.
 6. **Close the unit.** A verdict of clean (or only Minor findings) → the unit is done. Tick **each member's** checkbox in `tasks.md`, record it in `specs/NNN-slug/status.md` (`next`, `notes`, the four gate statuses), and move to the next unit. The **branch** is not landed here — it lands once per feature, after the final review (Procedure step 5).
 
 ### 4. Track the cycle
@@ -137,11 +137,11 @@ Increment `cycle` in `specs/NNN-slug/status.md` **only when a unit is sent back*
 
 ### 5. Roll up the reviews
 
-After **every** unit is done, fold the unit reviews into one feature verdict (`references/final-review.md`). This is a **read of the unit reviews**, not a second pass over the branch: it checks that every acceptance criterion is covered, that no two units contradict each other, and that every `open` row and parked finding is accounted for. Do not re-review the diff. Fix what it finds in a single wave, then hand to `closing-a-phase`.
+After **every** unit is done, fold the unit reviews into one feature verdict (`references/final-review.md`). This is a **read of the unit reviews**, not a second pass over the branch: it checks that every acceptance criterion is covered, that no two units contradict each other, and that every `open` row and parked finding is accounted for. Do not re-review the diff. Fix what it finds in a single wave, then hand to the phase-close step.
 
 ### 6. Exit the loop
 
-The loop is done when every unit is done or parked-with-ruling and the roll-up is clean. Then `closing-a-phase` lands the branch: it raises the MR/PR for the human — merging needs explicit human approval — appends the ledger row, and cleans up the worktree. Then `deploy`, at the milestone.
+The loop is done when every unit is done or parked-with-ruling and the roll-up is clean. Then the phase-close step lands the branch: it raises the MR/PR for the human — merging needs explicit human approval — appends the ledger row, and cleans up the worktree. Then the deploy step, at the milestone.
 
 One feature = one branch = one PR, so there is exactly **one** landing per feature, after the final review — not one per unit.
 
@@ -155,7 +155,7 @@ Update the feature's `specs/NNN-slug/status.md` (`next`, `notes`) as you go, and
 | "Tests pass, so the unit is done"                    | Green tests are one gate row. The other three still need an answer.                   |
 | "ui/ux don't apply, so leave the rows out"           | Write `n/a` with the reason. A missing row is indistinguishable from a skipped one.   |
 | "The implementer marked it green"                    | Green needs evidence on the row. A bare green is a claim, not a gate pass.            |
-| "I'll skip security, the other skill handles it"     | That skill is the milestone audit. This lens checks only the diff — and it runs here. |
+| "I'll skip security, the milestone audit handles it" | That audit is the milestone pass. This lens checks only the diff — and it runs here.  |
 | "Cycle 4 is fine, we're close"                       | The cap is 3 per unit. Park with a ruling and ask the human.                          |
 | "Same fix, one more try"                             | Each cycle changes the approach. No new hypothesis means STOP.                        |
 | "I'll just tell the reviewer to ignore that one"     | Never pre-judge a finding. Let it surface, then adjudicate.                           |
@@ -173,4 +173,4 @@ The loop is trustworthy when ALL are true:
 - [ ] The cycle cap was honored; any unit past it is parked with a written ruling and the human was told.
 - [ ] Briefs and reports were files, never pasted history; any batch met every guard.
 - [ ] The final roll-up ran after the last unit, from the unit reviews — not a fresh diff pass — and its findings were fixed or parked.
-- [ ] `status.md` reflects the current unit and cycle; the loop exited into `closing-a-phase` once for the feature.
+- [ ] `status.md` reflects the current unit and cycle; the loop exited into the phase-close step once for the feature.
