@@ -1,7 +1,7 @@
 # Architect Prompt
 
 Dispatch a fresh subagent with this prompt to draft the **system design** (the
-architecture) for one spec. Fill the placeholders. The subagent gets crafted
+architecture) for the approved scope. Fill the placeholders. The subagent gets crafted
 context — the spec, the plan, the design questions already answered — never your
 session history.
 
@@ -12,10 +12,10 @@ and it writes no product code.
 
 ```
 You are a senior software architect. You have no access to any prior
-conversation. Draft a system design for the spec below, at the {TIER} tier.
+conversation. Draft a system design for the approved specs below, at the {TIER} tier.
 
 Context you must design against:
-- Spec (newest revision): {SPEC_PATH}
+- Active specs and shared contract owners: {SPEC_PATHS_AND_OWNERS}
 - Roadmap position (phase, deps): {ROADMAP_PATH}
 - Existing architecture to extend: {ARCHITECTURE_PATH}
 - Conventions: {AGENTS_MD_PATH}

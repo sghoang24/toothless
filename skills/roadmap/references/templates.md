@@ -69,9 +69,7 @@ Exit criteria:
 
 Phase status values: `planned | in-progress | done`.
 
-**Every phase lists its features with IDs, `covers`, and `depends_on`** — the spec writer needs them,
-and step 6 specs every phase in one run. "Phase detail is lazy" limits **prose**, not feature rows:
-the current phase may carry extra notes, later phases carry the rows only.
+Detail the active phase. Keep later phases as outlines and expand their approved rows on activation.
 
 A phase whose features genuinely cannot be named yet (the PRD is vague about it) is written as:
 
@@ -226,24 +224,20 @@ Updated: YYYY-MM-DD
 
 A **cursor**, not a record. It answers "where is this feature now" — never "what is this feature".
 `feature`, `phase`, `covers`, and `depends_on` live in `_roadmap.md` only; duplicating them here was what
-made this file look like a second spec. Six fields, keep them short:
+made this file look like a second spec. Keep it short.
 
 ```yaml
 status: todo # todo | doing | blocked | done
-current_unit: null # e.g. T3, or T4-T6 for a batch — what the loop is building
-cycle: 0 # times THIS unit was sent back (only the loop increments it)
-cycle_cap: 3 # per unit (a task, or a batch); a blocked unit is parked and the loop moves on
+units: {} # U1: {status: pending, cycle: 0, base: null, head: null, evidence: null, review: null}
+cycle_cap: 3 # per unit
 next: design # one-line pointer, e.g. "design", "implement T3", "fix review blocker B1"
 notes: |
-<short, newest first>
+  <short, newest first>
 ```
 
 Created by `roadmap` at Create mode step 6c (or when a phase advances) for the features of the
 **current phase**. Updated by the design step, the task plan, and the development loop.
-
-**Missing is recoverable, not fatal.** Every field is either derived from `_roadmap.md` or a constant,
-so any consumer that needs it can create it from the feature's roadmap row without ambiguity —
-see _Ensure, don't assume_ below.
+**Recovery.** Initialize only genuinely new work. If a live cursor is missing, recover revisions, counters and evidence from history or ask before resuming.
 
 ## Who writes what
 
@@ -253,28 +247,25 @@ see _Ensure, don't assume_ below.
 | `_state.md`   | `roadmap`                                                                                  | `roadmap`, and the phase-close step when it closes a phase                                                                                                          |
 | `_status.md`  | `roadmap`                                                                                  | the phase-close step (each landing), the deploy step (phase ship)                                                                                                          |
 | `spec.md`     | `roadmap` — via the **spec-writer subagent**, one per phase; gate-two approval by the user | `roadmap` (revision: delta only, then gate two again)                                                                                                            |
-| `status.md`   | `roadmap`; a consumer may create a missing one (see _Ensure, don't assume_)                | the design step, the task plan, the development loop (`status`, `current_unit`, `next`, `notes`); only the loop increments `cycle`, and only when a unit is sent back |
+| `status.md` | coordinator | coordinator only, including per-unit cycle and review pointers |
 
 ## Status meanings
 
 - `todo`: not started.
 - `doing`: started. The step is not recorded; infer it from the feature folder (`spec.md` `status: approved` → spec done, `design.md` → design done, ticked boxes in `tasks.md` → implementation progress, `review.md` or a `unit-<N>-review.md` with open blockers → in review).
-- `blocked`: stopped, needs the user (for example a task parked past `cycle_cap`, or an unmet dependency). The loop keeps going with the next task when only one is stuck.
+- `blocked`: waiting for a human decision or an unmet dependency.
 - `done`: merged and reviewed. Deploy happens at the phase release gate.
 
 ## Choosing the next feature
 
-The first feature in the current phase, in **roadmap order**, whose `depends_on` features are all
+The first unfinished, unblocked feature in the current phase, in **roadmap order**, whose `depends_on` features are all
 `status: done`. Read the order and the dependencies from `_roadmap.md`; read the `status` field from each
 feature's `status.md`. If none is ready and the phase is not finished, set `blocked` on the feature that
 is holding things up and ask the user.
 
 ## Ensure, don't assume
 
-`status.md` is the one artifact whose absence is not an error to stop on. Before a skill uses a
-feature's `status.md`, it ensures one exists: create it from the feature's `_roadmap.md` row
-(`status: todo`, `current_unit: null`, `cycle: 0`, `cycle_cap: 3`, `next: design`) and **say it was
-missing** — a silent create hides a roadmap run that stopped early.
+Only the coordinator creates a missing cursor for new work. Report its creation.
 
 | Skill                   | Ensures for                                      |
 | ----------------------- | ------------------------------------------------ |
@@ -282,8 +273,6 @@ missing** — a silent create hides a roadmap run that stopped early.
 | the development loop       | the feature it is about to build                 |
 | the phase-close step       | every feature of the phase it just opened        |
 
-Creating one is always safe: the content is derived, never invented, so two skills creating the same
-file produce the same file.
 
 ## Release gate
 

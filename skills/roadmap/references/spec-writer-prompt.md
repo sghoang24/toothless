@@ -1,6 +1,6 @@
 # Spec Writer Prompt
 
-Dispatch **one** subagent **per phase** to write the full `spec.md` for every feature in that
+Dispatch one subagent to write missing or changed specs in the active
 phase. The roadmap has already sliced the features and the human approved it, so this is
 **derivation, not discovery**: the subagent turns approved feature rows + PRD requirements into
 testable acceptance criteria. It asks no questions, invents no requirements, and writes no code.
@@ -10,8 +10,7 @@ testable acceptance criteria. It asks no questions, invents no requirements, and
 - **Phase-local consistency is free.** One context holds every feature of the phase, so shared
   surfaces (a `Makefile` target, a shared entity, an interface another feature consumes) are
   specced once and referenced, not re-invented per feature.
-- **Cost is one dispatch per phase**, not one per feature. Phases are independent, so they
-  dispatch **in parallel** (see the coordinator notes at the bottom).
+- Dispatch only for the active phase.
 - **A reject re-dispatches one phase**, not the whole roadmap.
 
 Do **not** dispatch one subagent for all phases: the phase is the unit the human reviews, and a
@@ -156,7 +155,7 @@ accepted ones untouched. Never re-dispatch every phase for one feature's problem
 
 ## When to dispatch, and when not to
 
-- **First spec for a phase:** step 6a of Create mode — one writer per phase, in parallel.
+- **First spec for a phase:** step 6a when that phase becomes active.
 - **A replan added or recut a feature:** that phase's writer only, for the new feature.
 - **An approved spec must change** (Revise mode, feature `todo`/`doing`): do **not** re-dispatch the
   phase. `roadmap` applies the delta itself from [change-requests.md](./change-requests.md) — a
