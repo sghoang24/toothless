@@ -49,8 +49,7 @@ It is also **self-contained**: use it whenever a phase is finishing, whether or 
   than its approved feature scope, return it to the loop.
 - **Clean up after landing.** Once the branch is merged (or explicitly discarded), remove its worktree
   (worktree clean-up) so the workspace doesn't drift.
-- **Always tell the human where it stands.** After raising an MR, report the link and the state (green,
-  awaiting review). After merging, say it merged, on whose approval, and what's next.
+- Return PR links, checks, approval needs and confirmed landings to the coordinator for the consolidated report. Standalone requests report directly.
 - **A phase closes here, or nowhere.** When the last feature of a phase lands, this skill verifies the
   exit criteria against evidence, walks the release gate with the human, flips the phase status, and
   creates the next phase's `status.md` files. It never reorders features or touches `covers` /
@@ -65,28 +64,25 @@ Check every task and the roll-up. Reuse current integrated evidence only on the 
 
 ### 2. Raise the MR/PR (the default)
 
-Use the authorized feature branch, target and project title convention. Include scope, spec references and verification evidence. Reuse an existing PR for this branch. Report its
-link and state to the human, and **wait**. This is the normal, expected ending — the human reviews and merges.
+Use the authorized feature branch, target and project title convention. Include scope, spec references and verification evidence. Check for an existing PR before creating one. With no publication authority record `next: publish`. For an open PR record its URL, reviewed head and `next: merge`.
+Return this feature to the coordinator while awaiting approval. Keep its branch and workspace. Continue other authorized independent work in phase scope. Standalone requests wait here.
 
 ### 3. Merge (only on explicit approval)
 
-Recheck the candidate and required CI. Only after explicit merge approval, merge through the PR into the target
+Process only one merge at a time. Confirm approval covers this PR and reviewed head. Refresh the target and check the actual merge candidate and required CI. On drift revalidate affected contracts, full integrated checks and any edits through the loop. A changed PR head needs renewed approval. Never assume sibling PRs are approved. Merge through the PR into the target
 branch (e.g. `gh pr merge`). Never merge locally and then `git push` the protected branch: the MR path
 is what keeps review and history intact. Never infer approval from a passing review, a materialized
-design, or a general "looks good". If the human says it can be merged automatically, that instruction
-is the approval: merge, then report. If there is any doubt, raise the MR and ask.
+design, or general approval of the phase plan. Ask if the merge scope is ambiguous.
 
 ### 4. Clean up
 
-Once the branch has landed (merged or explicitly discarded), remove its worktree and prune
-(worktree clean-up): `git worktree remove <path>` then `git worktree prune`. Never force-remove a
-worktree with uncommitted work — stop and ask; it may be the human's in-progress work.
+Preserve evidence in coordinator storage first. After confirmed merge or explicit discard remove only the assigned clean worktree. Do not remove a checkout with active workers. If cleanup is blocked, retain its path, report it and still record any confirmed merge.
 
 ### 5. Record the landing and report
 
-After confirmed merge only, mark the feature `status: done`, keep unit counters and evidence, and record the next step. For standalone work report the landing and stop. For a roadmap feature append the PR to `specs/_status.md` once and advance `_state.md` to the next unfinished ready feature. Never count a discarded branch as landed.
+After confirmed merge only, mark the feature `status: done` and retain evidence and counters. For standalone work report the landing and stop. For a roadmap append one ledger row per PR to `specs/_status.md` idempotently. Release only this reservation, refresh the target, then re-evaluate waiting features. Never count a discarded branch as landed.
 
-**If this branch was not the phase's last feature, stop here** — the phase continues.
+If other features remain, return to the phase scheduler within authorized scope. Otherwise continue to phase review.
 
 ### 6. Close the phase
 

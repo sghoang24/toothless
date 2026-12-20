@@ -18,7 +18,7 @@ Read, in parallel:
 
 - the feature folder: `status.md`, `spec.md` (the current spec — `status: approved` required), `tasks.md`, `review.md` and any `design.md` if present
 - relevant architecture sections and revision, changed screens, applicable ADRs, project conventions and affected code
-- `specs/_state.md` for `current_phase` / `current_feature`, when nothing was named
+- `specs/_state.md` for `current_phase` and `active_features` on resume. Use roadmap rows for the entire phase, including features outside the active index.
 - in **phase mode**, every feature folder of the current phase, and that phase's rows in `specs/_roadmap.md`
 
 Pick the mode:
@@ -41,7 +41,7 @@ Phase planning is the same work, repeated over the phase's features **without** 
 1. Load active rows and approved specs, existing designs and progress. Follow [cursor recovery](../roadmap/references/templates.md) for missing state.
 2. Check active spec approval, applicable architecture and phase decisions. Return missing inputs to their owner. Preserve valid work and name exclusions. Never present partial scope as a complete phase plan.
 3. **Cut the tasks per feature**, in **phase dependency order** (a feature whose `depends_on` is still unbuilt comes later). Each feature's list stands alone in its own `tasks.md`; nothing moves between features, because a feature is the unit the loop, the branch, and the PR run on.
-4. **Order across features too.** State the phase's feature sequence and which features are independent enough to run in parallel worktrees (one worktree + branch per feature). Record it once, in `specs/_roadmap.md`'s phase section or the phase's first feature's notes — not duplicated per feature.
+4. **Plan feature concurrency.** Validate the roadmap dependency graph, including earlier phases. Aggregate unit ownership and reads per feature. Identify mutable resources and order conflicting changes. Show independent candidates in the approval summary. Keep dependency edges in the roadmap and ownership in the plans.
 5. **Settle the test strategy for the phase once**: one shared command, one set of shared seams, and per feature the layer each behavior is pinned at. A shared seam decided per feature is how the phase ends up with three different fakes for one clock.
 6. **Check traceability for every feature** — every `AC-n` with a task and a named test, every task traced back — then show the phase as **one approval**: a table of features with task counts, sizes, dependencies, parallel tracks, the shared test strategy, and every risk.
 7. Write each plan and follow the approval and handoff rules below.
@@ -64,7 +64,7 @@ For the checks above and for any question worth asking before or during planning
 - **No new design decisions of consequence.** If the design covers the area, follow it. If it does not, either mark a **plan call** (and let the user check it) or send that one feature to the design step when the decision is hard to reverse. Never silently invent a schema, an API shape, or a boundary inside a task.
 - One feature per PR. Size the combined diff before approval. Group tasks using [task sizing](./references/task-sizing.md).
 - **Tests ship with the task that makes a criterion true.** Do not create a separate "write tests later" task. Every `AC-n` is covered by at least one task with a named test. Planning **names which** test pins each task; the **layer, seams, and command** are settled by the test strategy (the `## Test strategy` section of `tasks.md`), which runs as the last step of this phase.
-- Slice vertically by behavior. Order real dependencies and identify independent units.
+- Slice vertically by behavior. Order units within a feature and identify independent features.
 - **Never re-plan what already exists.** Unchanged requirements are already built or planned. A phase plan that finds a feature already planned keeps that list and plans only the gaps.
 - **Never reopen a shipped feature.** If the feature is `done` and shipped, send the change to the roadmap as a follow-up feature.
 - **No code before an approved plan.** Scaffolding and dependency installs count as code.
@@ -77,7 +77,7 @@ For the checks above and for any question worth asking before or during planning
 
 Walk the acceptance criteria and cut them into tasks. Read the design (data model, interfaces, flows, screens) **when it exists** and use it to sharpen each task's files, boundary, and order. Each task gets: ID (`T1`...), title, outcome in one line, the criteria it satisfies, files or modules it touches, its tests, `depends_on`, a size (S, M, L), and a `Verify:` line (how you'd confirm it). Template in `references/tasks-template.md`. Name the test each task needs; the **layer, seams, and command** for those tests are settled by the test strategy in step 4.
 
-### 2. Order and parallelize
+### 2. Order units within a feature
 
 Group related tasks into execution units using [task sizing](./references/task-sizing.md). Validate the graph after grouping. Record ownership, risks and verification in the [template](./references/tasks-template.md).
 
@@ -122,7 +122,7 @@ If the user asks for changes, revise `tasks.md` and ask again.
 After approval:
 
 1. Persist agreed design changes via [system-design](../system-design/SKILL.md) and record approval in `tasks.md`. Initialize only new unit entries at cycle 0. Preserve prior progress. Set `next` to the first ready unit. Mark the feature doing only when execution starts.
-2. **In the pipeline** (the user said so, `specs/_state.md` exists, or `AGENTS.md` defines it): the next step is the development loop for the phase's **first ready feature** (its `depends_on` all `done`), and nothing else. The other features' task lists wait for their turn; the loop finishes one feature (and its PR) before the next feature's tasks start, unless the user asks for parallel worktrees.
+2. **Managed handoff.** Return the approved scope to [fight](../fight/SKILL.md). For a phase, schedule ready features through [feature scheduling](../dispatching-parallel-agents/SKILL.md). A named feature stays scoped. Never start work outside the approved plan.
 3. **Standalone, or the loop is not available:** start nothing. Say in one line that the loop is the next step and ask whether to start. The approved `tasks.md` is the deliverable.
 
 ## Layout
@@ -130,7 +130,7 @@ After approval:
 ```
 specs/
 ├── _roadmap.md            # phases and features (owned by the roadmap)
-├── _state.md              # current phase and feature (owned by the roadmap)
+├── _state.md              # phase and active feature reservations (coordinator)
 └── NNN-slug/
     ├── status.md          # one-feature status (the roadmap creates; later steps update)
     ├── spec.md            # requirements and AC-n (the roadmap writes; `status: approved`)

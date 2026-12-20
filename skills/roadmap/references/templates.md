@@ -181,20 +181,18 @@ Revision rules:
 
 ## specs/\_state.md
 
-```markdown
+```yaml
 current_phase: 0
 phase_status: in-progress # planned | in-progress | done
-current_feature: 001-scaffold-ci
+active_features: [] # reserved or running feature IDs only
 updated: YYYY-MM-DD
 ```
 
-`roadmap` creates it (create / revise / replan). One other skill updates it, and only one thing: when
-the phase-close step closes a phase and advances the cursor, it rewrites `current_phase`,
-`phase_status`, and `current_feature`. No other skill writes this file.
+The coordinator alone maintains this index in its checkout. Update on reservation, release and recovery. Rebuild from feature records, actual jobs, worktrees and PRs. A legacy `current_feature` is a recovery hint only. Retire it after reconciliation.
 
 ## specs/\_status.md (project PR ledger)
 
-Status **has no stage** — `_state.md` already holds the current phase and feature. This file is a
+Status **has no stage** — `_state.md` already holds the current phase and reserved features. This file is a
 plain ledger of what has landed: one row per merged PR/commit, tagged with its phase, feature, and
 task. It is **short — a ledger, not a report.** No evidence, no findings, no "known gaps" (those
 belong in the feature's `status.md` notes, `review.md`, or the phase log in `_roadmap.md`).
@@ -227,6 +225,7 @@ made this file look like a second spec. Keep it short.
 
 ```yaml
 status: todo # todo | doing | blocked | done
+execution: {branch: null, workspace: null, target: null, base: null, head: null, worker: null, unit: null, attempt: null, reviewed_head: null, pr: null}
 units: {} # U1: {status: pending, cycle: 0, base: null, head: null, evidence: null, review: null}
 cycle_cap: 3 # per unit
 next: design # phase detail after spec approval, never project setup
@@ -243,7 +242,7 @@ Created by `roadmap` at Create mode step 6c (or when a phase advances) for the f
 | File          | Created by                                                                                 | Updated by                                                                                                                                                       |
 | ------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `_roadmap.md` | `roadmap`                                                                                  | `roadmap` (replan / revise); the user approves                                                                                                                   |
-| `_state.md`   | `roadmap`                                                                                  | `roadmap`, and the phase-close step when it closes a phase                                                                                                          |
+| `_state.md` | coordinator during roadmap setup | coordinator on scheduling, resume, landing and phase transition |
 | `_status.md`  | `roadmap`                                                                                  | the phase-close step (each landing), the deploy step (phase ship)                                                                                                          |
 | `spec.md`     | `roadmap` — via the **spec-writer subagent**, one per phase; gate-two approval by the user | `roadmap` (revision: delta only, then gate two again)                                                                                                            |
 | `status.md` | coordinator | coordinator only, including per-unit cycle and review pointers |
@@ -251,16 +250,13 @@ Created by `roadmap` at Create mode step 6c (or when a phase advances) for the f
 ## Status meanings
 
 - `todo`: not started.
-- `doing`: started. The step is not recorded; infer it from the feature folder (`spec.md` `status: approved` → spec done, `design.md` → design done, ticked boxes in `tasks.md` → implementation progress, `review.md` or a `unit-<N>-review.md` with open blockers → in review).
-- `blocked`: waiting for a human decision or an unmet dependency.
+- `doing`: work started. Use `next` for the action. `publish` and `merge` indicate verified work waiting on publication or an open PR. Retain branch, workspace, reviewed head and PR link. Clear the worker reservation on release.
+- `blocked`: local or mandatory stop. Preserve the reason and recovery pointers. A normal dependency wait stays `todo`.
 - `done`: merged and reviewed. Deploy happens at the phase release gate.
 
-## Choosing the next feature
+## Choosing ready features
 
-The first unfinished, unblocked feature in the current phase, in **roadmap order**, whose `depends_on` features are all
-`status: done`. Read the order and the dependencies from `_roadmap.md`; read the `status` field from each
-feature's `status.md`. If none is ready and the phase is not finished, set `blocked` on the feature that
-is holding things up and ask the user.
+Use [feature scheduling](../../dispatching-parallel-agents/SKILL.md) for phase work. Reconcile all unfinished features, including waiting PRs outside `active_features`. On phase change start an empty index only after every prior feature has landed.
 
 ## Ensure, don't assume
 

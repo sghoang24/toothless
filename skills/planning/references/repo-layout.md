@@ -104,9 +104,8 @@ route the affected decision to project mode for approval before updating shared 
 - **`_roadmap.md`** carries each phase's goal, verifiable exit criteria, release
   gate checklist, and status (`planned | in-progress | done`). It is the only place
   `feature`, `phase`, `covers`, and `depends_on` live.
-- **`_state.md`** is the cursor: `current_phase`, `phase_status`, `current_feature`.
-- **`specs/NNN-slug/status.md`** is a **cursor, not a record**: `todo | doing | blocked |
-done`, `units`, `cycle_cap` and `next`. Follow [state recovery](../../roadmap/references/templates.md).
+- **`_state.md`** indexes the phase and currently reserved features. See [state fields](../../roadmap/references/templates.md).
+- **`specs/NNN-slug/status.md`** holds progress, execution references, unit cycles and next action.
 - **A phase is closed by the phase-close step**, when its last feature lands: it verifies
   the exit criteria, takes the human's explicit release-gate approval, flips the phase status, creates
   the next phase's `status.md` files, and updates `_state.md`. The roadmap never closes a phase.

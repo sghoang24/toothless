@@ -1,13 +1,13 @@
 # Reviewer Prompt
 
-Dispatch a fresh general-purpose subagent with this prompt once a unit change exists on its branch.
+Dispatch a fresh independent reviewer when a unit change exists on its branch.
 Fill the placeholders. The reviewer gets the diff and the requirements — **never** the author's session
 history.
 
 The reviewer's rules are **not repeated here**. They live once, in `review.md`; this prompt hands the
 subagent that file plus its crafted context. One copy is what keeps the two from drifting.
 
-Resolve every placeholder before dispatch. Use the absolute path to `review.md` for `{REVIEW_REFERENCE}`.
+Resolve every placeholder before dispatch. Use the absolute path to `review.md` for `{REVIEW_REFERENCE}`. Bind the return to the assigned worker, unique attempt and reviewed head.
 
 ## Prompt template
 

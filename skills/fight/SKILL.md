@@ -15,10 +15,10 @@ Use for managed delivery and substantial changes. **Do NOT use** for questions, 
 
 ## Core Rules
 
-- Default to semi-autonomous delivery through an authorized PR after scope and plan approval. Respect narrower checkpoints. Never infer permission for Git operations, dependencies, merge, phase closure or deployment. Keep existing security and destructive-action safeguards. Never force-push or push to a protected branch.
+- Default to semi-autonomous delivery of the approved scope through authorized feature PRs. Respect narrower checkpoints. Never infer permission for Git operations, dependencies, merge, phase closure or deployment. Keep existing security and destructive-action safeguards. Never force-push or push to a protected branch.
 - Only the coordinator schedules agents, integrates changes and writes shared tracking files. Phase skills describe what the coordinator does. Workers own assigned drafts, code, tests and private reports only. Do not send history or unrelated project rules.
 - Delegate discovery only for unresolved questions. Use specialists for material decisions. Never add a second coordinator or let a worker approve its own changes. When independent review is unavailable, stop at review and request a fresh session.
-- Reuse approvals bound to unchanged scope, spec revision, design and plan. Ask for changed decisions only. Stop for blockers, missing authority, mandatory gates and requested checkpoints.
+- Reuse approvals for unchanged scope, revisions, decisions and plans. Respect mandatory stops. Pause only affected work for local blockers or missing permissions.
 
 ## Procedure
 
@@ -30,10 +30,10 @@ Use for managed delivery and substantial changes. **Do NOT use** for questions, 
    1. Once per project, obtain roadmap approval via [roadmap](../roadmap/SKILL.md) steps 1–5. Run `system-design project` from the PRD and approved roadmap before drafting active specs. Reuse the approved baseline unless a material decision changes.
    2. For each active phase, use roadmap step 6 for missing or pending specs. Use Revise for changes to approved specs. Require acceptance approval. Then run `system-design phase` and [planning](../planning/SKILL.md) with [test strategy](../test-strategy/SKILL.md) for the entire active phase. Approve ordinary details and plans together. Keep future phases as outlines.
    3. For explicitly scoped work narrow phase details to the requested feature. Standalone features without a roadmap enter phase mode directly from an approved feature spec. Preserve unaffected approvals. Never repeat setup between features.
-3. **Execute.** Select the first ready feature in dependency order. Use [development-loop](../development-loop/SKILL.md) for all units including quick work. The loop owns verification, retries, independent review and final coverage. Keep `_state.md` as the active cursor and `_status.md` as the landed PR ledger. For quick work keep equivalent evidence in scratch.
-4. **Land.** Follow [closing-a-phase](../closing-a-phase/SKILL.md) for the feature PR. If publication is outside authorization, present the verified candidate and request the missing permission. Stop at the open PR. Require explicit merge approval, confirmed landing and a separate phase release decision. Standalone work has no roadmap transition.
+3. **Execute.** For approved phase work use [feature scheduling](../dispatching-parallel-agents/SKILL.md) on start and resume. The same coordinator drives [development-loop](../development-loop/SKILL.md) for each feature. For a single feature or quick request run only its loop, respecting prerequisites and in-flight ownership. Keep quick state in scratch when no project exists.
+4. **Land.** Use [closing-a-phase](../closing-a-phase/SKILL.md) for each verified feature. A single-feature request stops at its PR. In phase scope return to the scheduler while PRs await approval. Merge sequentially with explicit approval per PR. Require separate phase closure and deployment decisions.
 5. **Release.** Require green [milestone journeys](../e2e-testing/SKILL.md), project checks and explicit deploy approval before [deploy](../deploy/SKILL.md).
-6. **Report.** At checkpoints give location, evidence, next action and any decision needed. Record elapsed time, dispatch count, retries, full-suite runs and available token usage per feature in a short scratch summary. Mark unknowns unavailable. Compare like-sized changes and account for cache use when available.
+6. **Report.** Consolidate worker results into the phase checkpoint or a single-feature summary. Give evidence, next action and decisions needed. Record elapsed time, dispatch count, retries, full-suite runs and available token usage per feature in a short scratch summary. Mark unknowns unavailable. Compare like-sized changes and account for cache use when available.
 
 ## Red Flags
 

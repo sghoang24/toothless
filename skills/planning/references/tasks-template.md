@@ -39,10 +39,10 @@ Status: planned
 - Shared seams: <what is faked (clock, network) vs. run real (in-memory/test DB), decided once>
 - Per task: <which task pins which AC at which layer, e.g. T1→AC-1 unit, T2→AC-2 integration>
 
-## Parallel tracks
+## Feature isolation
 
-- <T-track A: tasks with no shared files / ordering that can run in worktrees>
-- <T-track B: ...>
+- Derive the feature read/write scope from the unit table above. List shared runtime resources and generated outputs here.
+- Identify any required isolation or ordering against sibling features. Reference roadmap dependencies by ID.
 
 ## Coverage
 

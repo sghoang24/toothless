@@ -102,7 +102,7 @@ For managed work require approved project architecture before dispatch. If missi
 - Initialize `specs/_status.md` only if absent. Preserve all prior landings.
 - Initialize missing active cursors for new work via [templates](./references/templates.md). Advance `next: spec` to `next: design` only on accepted features. Keep existing unit progress.
 - Do **not** write `design.md` or `tasks.md`.
-- Set `current_feature` to the first unfinished ready feature in roadmap order. Preserve an active run on resume.
+- Initialize `active_features: []` only for a new run. Preserve existing reservations on resume. Use the [phase cursor](./references/templates.md) for compatibility.
 
 Keep existing future specs for revalidation on activation. Avoid speculative specs and execution state.
 
@@ -186,7 +186,7 @@ Use `next` for the pending action. [Development loop](../development-loop/SKILL.
 
 - [ ] Every active feature has `specs/NNN-slug/spec.md` on disk, written by a dispatched spec writer — with `feature`, `phase`, `covers`, `depends_on` matching `_roadmap.md`, a `Revision:` line, testable `AC-n`, and an `AC → requirement mapping` table.
 - [ ] The specs were **approved through the agreed review** (gate two) and every active spec's frontmatter reads `status: approved`; no feature carries more than ~8 ACs.
-- [ ] `specs/_state.md` exists and `current_feature` is the first ready feature whose dependencies are all `done`.
+- [ ] `specs/_state.md` identifies the current phase. Feature selection belongs to the coordinator after plan approval.
 - [ ] The landed PR ledger exists and prior entries are preserved.
 - [ ] Current features have `status.md` with unit state and the next step.
 - [ ] No `design.md` or `tasks.md` was written here, and no code was touched.
