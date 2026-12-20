@@ -25,7 +25,7 @@ If it is unclear, state which mode you chose and why as a one-line proposal, the
 
 Mode rules that prevent mix-ups:
 
-- **In the pipeline, feature specs belong to the roadmap.** When `specs/_roadmap.md` exists and defines the feature, do not write its spec here: the roadmap phase writes the spec for every feature of every phase, and it is the only writer of `spec.md`. Feature mode here is for standalone use (no roadmap).
+- **In the pipeline, feature specs belong to the roadmap.** When `specs/_roadmap.md` exists and defines the feature, do not write its spec here: the roadmap phase writes the spec for each active feature, and it is the only writer of `spec.md`. Feature mode here is for standalone use (no roadmap).
 - **Revision mode writes no file.** Interview the user — what changes, why, what the new acceptance criteria are — and hand back a change brief for the spec revision to apply, bump, and gate. Two writers means two formats; that is how a spec ends up with a `status.md` frontmatter and no `Revision:` line.
 - **Project mode never creates `specs/NNN-slug/` folders.** The roadmap phase creates them after slicing the PRD into features, and writes their specs.
 - **Feature mode (standalone)** reuses `specs/NNN-slug/` if it already exists; otherwise it creates the folder with the next free number. The spec file is `specs/NNN-slug/spec.md` with a `Revision:` line — the same file and shape the roadmap writes.

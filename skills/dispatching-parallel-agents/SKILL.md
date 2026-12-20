@@ -1,91 +1,43 @@
 ---
 name: dispatching-parallel-agents
-description: "You MUST use this to fan out independent tasks to several agents at once instead of one after another. The goal is to run the safe-to-parallelize tasks concurrently - one worktree + branch + crafted context each - and merge results one at a time. You are not allowed to fan out tasks that share files, interfaces, or ordering (when in doubt, run in sequence), and you must own and verify the result, not trust an agent's claim. Trigger phrases: parallel agents, fan out, run tasks concurrently."
-argument-hint: "Point at the independent tasks, e.g. specs/002-search T1-T4, or 'P1 tasks 1-3'."
+description: "Schedule independent features within an approved phase. Use for parallel development, feature worktrees, dependency scheduling, aggregated PR progress or resuming a phase."
 ---
 
-# Dispatching Parallel Agents
+# Feature scheduling
 
-One agent working tasks in sequence is safe but slow. Several agents working at once is fast but collides — same files, same working tree, same index. This skill is the safe way to fan out: **independent tasks, one isolated workspace each, results merged one at a time.**
+## Inputs
 
-This skill is **self-contained** — use it whenever you (or a coordinator) are running several independent tasks at once, whether or not a workflow command is in play. A workflow command is one caller: when it's active, it coordinates and calls this skill; when it isn't, you apply the same pattern directly. It never applies to a single task — that's the loop's `implement` in place.
-
-## The Model
-
-| Thing            | What it is                                                        | Where it lives                                     |
-| ---------------- | ----------------------------------------------------------------- | -------------------------------------------------- |
-| **Coordinator**  | The session that dispatches, tracks, and merges. Owns the result. | whoever is coordinating (e.g. a workflow command)  |
-| **Agent**        | One task in its own worktree + branch + context.                  | a worktree + branch per agent                      |
-| **Task**         | One reviewable PR (≈300 lines). The unit that fans out.           | `specs/NNN-slug/tasks.md`                          |
-| **Independence** | No shared files, no dependency, no ordering between two tasks.    | the precondition for fan-out                       |
+Approved phase scope, roadmap dependencies, feature plans with owned paths and reads, feature cursors, target revision, permissions and worker capacity. Load summaries first. Open full briefs only for assigned units.
 
 ## When to Use
 
-- Two or more tasks are ready and **independent** (no shared files, no shared interface, no ordering).
-- The user asked to speed things up, or the roadmap/task list marks parallel tracks.
-
-**Do NOT use** when tasks share files or interfaces, when one depends on another's output, or for a single task. When in doubt, run in sequence — a merge conflict costs more than the parallelism saves.
+Use for phase execution and resume. **Do NOT use** to widen a named feature request, split a feature across branches or run dependencies before they land.
 
 ## Core Rules
 
-- **Independence is the precondition, not a nice-to-have.** No shared files, no shared interface, no ordering. If a dependency exists, dispatch only the independent ones; the rest wait.
-- **One worktree and branch per agent.** They cannot share a working tree — the index collides. Create a worktree per agent; one `feat/NNN-slug` branch each.
-- **Crafted context, never your own history.** Each agent gets its task, the spec, the design pointers, and its branch — not the whole session.
-- **You own the result.** An agent's "success" is a claim; check the diff and verify. Never report an agent's result as fact unverified.
-- **Merge is sequential.** Work in parallel; land one PR at a time. Resolve each branch to green before starting the next merge.
-- **Respect the loop.** Each agent's task still goes through the loop's `verify` and `review` — parallelism changes the schedule, not the gates.
-- **Cap the fan-out.** Per `AGENTS.md`, keep concurrency small (its config suggests up to 3). More agents on the same codebase means more collisions, not more speed.
+- One coordinator owns the queue, shared state, integration and user updates. Each concurrent feature owns one branch, one isolated worktree and one PR. No nested coordinators. Keep units serial on that branch.
+- Default to **two active features**. Allow three only when explicitly requested and resources permit. Reduce to one for serial requests, insufficient capacity or uncertain isolation. Reserve independent review capacity or queue reviews before new implementation. Never bypass review.
+- A dependency is satisfied only by a confirmed merge into the intended target and recorded `done`. An approved plan, finished unit, open PR or approval to merge is insufficient.
+- Compare aggregate writes against every other feature's writes and reads in both directions. Include generated outputs, lockfiles, migrations, contract owners, mutable fixtures, databases and ports. Shared immutable reads are safe. Serialize unknown or conflicting work. Separate worktrees alone do not resolve semantic conflicts.
 
 ## Procedure
 
-### 1. Confirm independence
-
-For each candidate task, check: does it touch files another candidate touches? does it depend on another's output? does it need to land before another? If any answer is yes, it isn't a candidate — sequence it. State which tasks fanned out and which waited, and why.
-
-### 2. Give each agent its workspace
-
-Create one worktree + branch per task (`feat/NNN-slug` per `AGENTS.md`). Confirm each has a clean baseline before work starts.
-
-### 3. Prepare crafted context per agent
-
-For each agent, assemble: the task and its `Verify:` line, the feature's approved spec (`specs/NNN-slug/spec.md`), the relevant design sections, its worktree path and branch, and the conventions from `AGENTS.md`. Keep it to what the task needs — never your own session history.
-
-### 4. Dispatch
-
-Launch the agents (each running the loop's `implement` for its task). Cap concurrency per `AGENTS.md`. While they run, keep handling the user's messages and other unblocked work — don't idle waiting.
-
-### 5. Collect and check
-
-As agents finish, treat each report as a claim: read the diff, run the task's verification, confirm it meets its `Verify:` line. Reject or send back anything that doesn't.
-
-### 6. Review and verify each
-
-Each task goes through the loop's `verify` and `review` (fresh session), exactly as a serial task would. Parallelism doesn't lower the bar.
-
-### 7. Merge sequentially
-
-Land one branch at a time, resolving to green before the next — even if the work was built in parallel. Sequential merge is what keeps parallel work safe. Clean up each worktree when its branch is done.
+1. **Reconcile before dispatch.** Read `specs/_state.md` and active phase feature statuses in the coordinator checkout. Use the [state template](../roadmap/references/templates.md). Check actual branches, worktrees, live jobs, reviewed heads and PR states. Recover a legacy `current_feature` from its actual status and scan for other in-flight work. Rebuild the active index. Never start a second writer, recreate an open PR or reset cycles. Quarantine ambiguous ownership until resolved.
+   - Reattach to verified live jobs and count their slots. Restore the global stop for unresolved Critical findings, exhausted cycles or absent retry hypotheses.
+   - For confirmed external merges into the intended target, verify the reviewed head and record landing once via [closing-a-phase](../closing-a-phase/SKILL.md) before selection. Escalate mismatched or unexpectedly closed PRs. Route `next: publish` or `next: merge` directly to the matching gate. Reopen stale work for review before publication or merge.
+   - For interrupted `doing` work without live jobs and explicitly resolved blockers, reconcile changes and resume at the first unmet unit gate on the existing branch. Reacquire capacity first. Exclude the candidate’s own branch from conflict checks. Never overwrite uncommitted changes.
+2. **Select ready features.** Reject unknown IDs or cycles. Prioritize resumable jobs, then approved unstarted work in roadmap order. Select only in-scope features with all prerequisites landed. Check conflicts against selected, running and still-unmerged work, including paused branches and pending PRs. Reserve each slot before selecting the next. Skip conflicts and continue scanning. Waiting on a dependency leaves the feature pending.
+3. **Start or resume.** Resolve the latest target commit containing the prerequisites. With authorization use [git-worktrees](../git-worktrees/SKILL.md). Record branch, target, base, workspace and current unit. Issue a unique attempt ID per dispatch including review and retries. Record the owner and expected input revision before sending. Attempts never increment the cycle counter. Keep coordinator state and scratch outside worker diffs. Send a scoped brief with accessible paths even when plans are absent from the target. Drive one [development loop](../development-loop/SKILL.md) per feature from the same coordinator. Interleave results without waiting for a whole batch.
+4. **Collect.** Accept results only for the matching feature, unit, attempt, owner and revision. Reject stale evidence. For an ordinary local blocker pause only that feature. After its job stops release capacity and retain ownership. On Critical, cycle cap, no new hypothesis or a shared safety failure stop scheduling, checkpoint live work and ask the human. Honor narrower stop conditions.
+5. **Return capacity.** After full feature verification and roll-up, use [closing-a-phase](../closing-a-phase/SKILL.md) for that PR. Waiting for publication or merge releases the worker slot but retains the feature's ownership and workspace. No polling loops. Refill slots after completions or confirmed landings. If the target changes, recheck affected inputs and review any changed work before accepting results.
+6. **Report once per checkpoint.** Give one row per relevant feature with ID, progress, status, PR or blocker, and action needed. Count only merged features as done. When nothing can progress, return the outstanding approvals or blocking paths. Resume from evidence on the next turn. Only a fully landed phase can enter phase review.
 
 ## Red Flags
 
-| Thought                                            | Reality                                                                        |
-| -------------------------------------------------- | ------------------------------------------------------------------------------ |
-| "They're probably independent, let's go"           | Check for shared files and ordering first. "Probably" is how conflicts happen. |
-| "They can share one working tree"                  | The index collides. One worktree and branch per agent.                         |
-| "More agents means faster"                         | Past the concurrency cap, collisions cost more than the speed gains.           |
-| "The agent said it succeeded"                      | A report is a claim. Check the diff and verify it.                             |
-| "Merge them all at once, it'll be fine"            | Land one at a time, each green, or you'll debug a tangled merge.               |
-| "Parallel work can skip review, it's isolated"     | Isolation is about files, not quality. The loop still applies to each task.    |
-| "Not sure if these depend on each other — send it" | Unsure means sequence it. The safe default is not to fan out.                  |
+- Two workers writing the same shared file need ordering even on different branches.
+- A pending PR frees compute capacity but cannot unlock consumers.
 
 ## Completion Check
 
-A parallel run is done correctly when ALL are true:
-
-- [ ] Every fanned-out task was confirmed independent (no shared files, interface, or order).
-- [ ] Dependent tasks were sequenced, not fanned out, and this was stated.
-- [ ] Each agent had its own worktree and `feat/NNN-slug` branch, with a clean baseline.
-- [ ] Each agent got crafted context, not your own session history.
-- [ ] Every agent result was checked against its `Verify:` line — not trusted as reported.
-- [ ] Each task passed the loop's `verify` and `review` (fresh session).
-- [ ] Branches merged one at a time to green; worktrees cleaned up.
+- [ ] Every live job maps to one feature and current unit. Only the coordinator writes workflow records.
+- [ ] Each pending PR has its own reviewed head. Open or blocked work is visible in the aggregate report.

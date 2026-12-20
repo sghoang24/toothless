@@ -76,7 +76,7 @@ The shape is a pyramid, not a diamond: most tests are unit, some integration, fe
 
 Read `AGENTS.md` for the project's test/check command. If it isn't there, discover it — in order: a `Makefile` target (`check`, `test`), `package.json` scripts, `pyproject.toml`/`tox.ini`, `Cargo.toml`, `go test`, or the project's CI workflow file. If none exists, say so and propose the command to the user before using it. Never invent one silently.
 
-This is the **single source of truth** for how the command is found: `implement` runs it during GREEN and again for the fresh evidence in its report — it never re-derives it. If you find it already recorded (in `AGENTS.md`, a prior status note, or a CI file), reuse that instead of searching again.
+Record supported focused, affected and full commands. If impact cannot be isolated, use the full command. Follow the [verification policy](../development-loop/references/implement.md) for timing and escalation.
 
 ### 2. Enumerate the feature's behaviors and map them to tasks
 
@@ -98,11 +98,11 @@ When a whole phase was planned in one run, the **command and shared seams are de
 
 ### 6. Hand the strategy to the loop
 
-The strategy is now written down; the Plan phase is done. In the development loop, `implement` writes each task's test first (RED-GREEN-REFACTOR), proves the suite green, and fills the gate; `review` judges the diff — all following the strategy recorded here. This skill sets the strategy; it does not write the tests.
+Hand the approved strategy to the coordinator with the unit map. Implementation owns execution and review judges the evidence.
 
 ### 7. Keep it honest and live
 
-When a test lands, check it is honest: does it fail if the behavior breaks (invert the condition and watch)? Does anything depend on order, clock, or shared state? Would it catch a regression, or just re-state the implementation? When a task or a spec revision adds behavior, update the strategy first, then the test. `review` judges the tests (including the mutation check); `implement` runs the full suite and records the fresh evidence.
+When a test lands, check it is honest: does it fail if the behavior breaks (invert the condition and watch)? Does anything depend on order, clock, or shared state? Would it catch a regression, or just re-state the implementation? When a task or a spec revision adds behavior, update the strategy first, then the test. `review` judges the tests (including the mutation check); `implement` runs the required checks and records the fresh evidence.
 
 ## Red Flags
 

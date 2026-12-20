@@ -1,6 +1,6 @@
 # Tasks Template
 
-`specs/NNN-slug/tasks.md` is this skill's output — the ordered, PR-sized slices for
+`specs/NNN-slug/tasks.md` is this skill's output — the ordered, behavior slices for
 **one feature**. It lives in the feature folder. The roadmap (`specs/_roadmap.md`)
 owns features and phases; this file owns the tasks inside one feature.
 
@@ -10,7 +10,8 @@ owns features and phases; this file owns the tasks inside one feature.
 # Tasks — <feature name> (NNN-slug)
 
 Spec: specs/NNN-slug/spec.md — Revision <YYYY-MM-DD> (`status: approved`)
-Design: specs/NNN-slug/design.md → docs/architecture/architecture.md (+ docs/design/ when there's a UI) — omit this line when there is no design
+Architecture: <approved revision and applicable sections for a roadmap project>
+Phase design: <owner reference, approved Deep decision, inline Light delta or reuse rationale>
 Status: planned
 
 ## Tasks
@@ -24,6 +25,13 @@ Status: planned
       depends_on: T1. Size: M.
       Verify: <...>.
 
+## Execution units
+
+| Unit | Tasks in order | AC | Depends on | Owns | Reads / contracts | Risk | Checks | Review floor |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| U1 | T1, T2 | AC-1, AC-2 | none | <paths> | <stable contract> | normal | <module checks> | Standard |
+
+
 ## Test strategy (set once per feature by the test strategy, in the Plan phase)
 
 - Command: <the project's declared test/check command, per `AGENTS.md`>
@@ -31,10 +39,10 @@ Status: planned
 - Shared seams: <what is faked (clock, network) vs. run real (in-memory/test DB), decided once>
 - Per task: <which task pins which AC at which layer, e.g. T1→AC-1 unit, T2→AC-2 integration>
 
-## Parallel tracks
+## Feature isolation
 
-- <T-track A: tasks with no shared files / ordering that can run in worktrees>
-- <T-track B: ...>
+- Derive the feature read/write scope from the unit table above. List shared runtime resources and generated outputs here.
+- Identify any required isolation or ordering against sibling features. Reference roadmap dependencies by ID.
 
 ## Coverage
 
@@ -67,8 +75,7 @@ requirements get no new tasks.
 
 ## Rules
 
-- **One task ≈ one reviewable PR** (~300 lines of diff, per `AGENTS.md`). Not a
-  sub-step, not an epic. See `task-sizing.md`.
+- Size the feature and group tasks using [task sizing](./task-sizing.md).
 - Every task names its **outcome** (what's true when done) and its **Verify:**
   line (how you'd confirm it) — a task missing either one isn't sized.
 - Every task traces to an **`AC-n`**; every `AC-n` has at

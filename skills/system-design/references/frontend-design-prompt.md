@@ -22,8 +22,8 @@ You are a senior product designer. You have no access to any prior conversation.
 Design the user interface for the spec below and mock it as static HTML. Write no
 product code.
 
-Use the `ui-ux-pro-max` skill as your craft engine — its full workflow, not just a
-style lookup. If it isn't installed, derive the direction with plain design
+Reuse approved components and tokens. Only research a new visual direction
+with the full `ui-ux-pro-max` workflow. If unavailable use plain design
 reasoning and say so; do not block.
 
 Context you must design against:
@@ -42,7 +42,7 @@ Decisions already made by the human (do not reopen these): {DECISIONS}
 Do this:
 1. From the spec, name the screens and the flows between them the requirements
    actually need — no more. List them before designing them.
-2. Run the `ui-ux-pro-max` workflow:
+2. Only for a new visual direction, run the `ui-ux-pro-max` workflow:
    a. Start from its design system (product type, industry, style keywords):
       python3 ~/.agents/skills/ui-ux-pro-max/scripts/search.py
         "<product_type> <industry> <keywords>" --design-system [-p "<App>"]

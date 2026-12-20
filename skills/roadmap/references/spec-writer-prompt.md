@@ -1,6 +1,6 @@
 # Spec Writer Prompt
 
-Dispatch **one** subagent **per phase** to write the full `spec.md` for every feature in that
+Dispatch one subagent to write missing or changed specs in the active
 phase. The roadmap has already sliced the features and the human approved it, so this is
 **derivation, not discovery**: the subagent turns approved feature rows + PRD requirements into
 testable acceptance criteria. It asks no questions, invents no requirements, and writes no code.
@@ -10,8 +10,7 @@ testable acceptance criteria. It asks no questions, invents no requirements, and
 - **Phase-local consistency is free.** One context holds every feature of the phase, so shared
   surfaces (a `Makefile` target, a shared entity, an interface another feature consumes) are
   specced once and referenced, not re-invented per feature.
-- **Cost is one dispatch per phase**, not one per feature. Phases are independent, so they
-  dispatch **in parallel** (see the coordinator notes at the bottom).
+- Dispatch only for the active phase.
 - **A reject re-dispatches one phase**, not the whole roadmap.
 
 Do **not** dispatch one subagent for all phases: the phase is the unit the human reviews, and a
@@ -30,9 +29,9 @@ undecided goes into that feature's "Open questions" section.
 
 - PRD (approved): {PRD_PATH}
 - Roadmap (approved): {ROADMAP_PATH}
-- Architecture, if it exists: {ARCHITECTURE_PATH}
+- Relevant approved architecture constraints and owners: {ARCHITECTURE_PATH}
 - Conventions: {AGENTS_MD_PATH}
-- Specs already written for earlier phases (for consistency and shared interfaces): {PRIOR_SPECS}
+- Only directly consumed earlier contracts or spec excerpts: {PRIOR_SPECS}
 - Existing code relevant to this phase, if any: {CODE_CONTEXT}
 
 ## Your phase
@@ -42,7 +41,7 @@ Goal: {PHASE_GOAL}
 Exit criteria:
 {PHASE_EXIT_CRITERIA}
 
-The features of this phase, exactly as the approved roadmap defines them — these IDs, slugs,
+Writable scope only. These approved rows identify missing or rejected specs. All other features and existing approvals are read-only. These IDs, slugs,
 `covers`, and `depends_on` are FIXED. Do not renumber, rename, add, or drop a feature:
 
 {FEATURE_ROWS_VERBATIM}
@@ -52,7 +51,7 @@ Their one-line descriptions:
 
 ## What to write
 
-For EACH feature above, write `specs/{ID}/spec.md` using exactly this skeleton:
+For EACH writable row above, write `specs/{ID}/spec.md` using exactly this skeleton:
 
 ---
 feature: {ID}
@@ -133,11 +132,11 @@ Reply with a short report (the specs themselves live in the files):
 
 Treat the report as **claims, not evidence**:
 
-- [ ] Every feature of the phase has `specs/{ID}/spec.md` on disk, with the frontmatter intact
+- [ ] Only assigned files changed. Each assigned `specs/{ID}/spec.md` exists with the frontmatter intact
       (`feature`, `phase`, `covers`, `depends_on` matching `_roadmap.md` **verbatim**).
 - [ ] Every `AC-n` appears in the AC → requirement mapping table, and every mapped requirement is
       in that feature's `covers`.
-- [ ] Every requirement in the phase's `covers` is served by at least one AC.
+- [ ] Together with preserved approved specs, assigned criteria cover the active requirements.
 - [ ] No feature has more than 8 ACs; if one does, it is a roadmap defect — send it to the human,
       do not let the subagent split it.
 - [ ] Cross-feature consistency: a shared surface (a `make` target, a shared entity, an interface)
@@ -156,7 +155,7 @@ accepted ones untouched. Never re-dispatch every phase for one feature's problem
 
 ## When to dispatch, and when not to
 
-- **First spec for a phase:** step 6a of Create mode — one writer per phase, in parallel.
+- **First spec for a phase:** step 6a when that phase becomes active.
 - **A replan added or recut a feature:** that phase's writer only, for the new feature.
 - **An approved spec must change** (Revise mode, feature `todo`/`doing`): do **not** re-dispatch the
   phase. `roadmap` applies the delta itself from [change-requests.md](./change-requests.md) — a

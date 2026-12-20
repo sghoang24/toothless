@@ -1,6 +1,6 @@
 # The `review` Step
 
-`implement` proves the change runs green; `review` judges it against intent. It is the loop's quality gate, and the controller runs it **per unit** (a task, or a batch) in a **fresh session**. It also works standalone on any completed change.
+`implement` proves the change runs green; `review` judges it against intent. It is the loop's quality gate, and the controller runs it **per unit** (one or more related tasks) in a **fresh session**. It also works standalone on any completed change.
 
 The reviewer **finds and reports; it never fixes.** Fixes go back to the author so the author stays accountable for the change.
 
@@ -21,7 +21,7 @@ Crafted context only — never the author's session history.
 
 ## Right-size the review (read this first)
 
-A review's cost is mostly fixed — the fresh session, the context, the report — so a five-line diff otherwise pays the same as a two-hundred-line one. **Depth is a dial here too**, exactly as in the design step's tiers. Pick the tier from the diff before reading it, and say which you chose.
+A review's cost is mostly fixed — the fresh session, the context, the report — so a five-line diff otherwise pays the same as a two-hundred-line one. **Depth is a dial here too**, exactly as in the design step's tiers. Use the higher of the planned floor and the actual tier from the diff before reading it, and say which you chose.
 
 | Tier         | Choose when                                                                                          | The review does                                                                                                                     |
 | ------------ | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
@@ -31,7 +31,7 @@ A review's cost is mostly fixed — the fresh session, the context, the report �
 
 Rules of thumb:
 
-- **No contract change and ≤50 lines is Light** — if the diff adds, removes, or reshapes anything another unit will depend on, it is Standard whatever its size.
+- **Deep overrides Standard and Light. Apply all Light conditions above** — if the diff adds, removes, or reshapes anything another unit will depend on, it is Standard whatever its size.
 - **A batch is judged as a whole.** Six small edits can exceed 50 lines together; judge the batch's total, not each member.
 - **When unsure, take the higher tier** and say why — an under-reviewed contract change costs a cycle.
 - **Light is not a shortcut past the gate.** Critical/Important still block, and the stop rule still ends it. It only drops the ceremony around a diff that has nothing to hold.
@@ -45,7 +45,7 @@ A review is bounded work with a defined end. A review that keeps growing is brok
 - **The diff is the subject.** Read each changed file once; read a caller or guard only when a specific finding needs it. Needs code far outside the diff? Mark it "needs author context" and move on.
 - **No test runs on this checkout.** The report carries the test evidence; judge its honesty by reading. One focused test or one targeted mutation (throwaway worktree) only when a specific doubt needs it — never the whole suite.
 - **No recursive dispatch.** One reviewer, one session.
-- **Oversized diff is the finding.** Over ~300 lines, or more than the task → send back to split, do not review it. A batch is judged as a whole against the same bar.
+- **Oversized diff is the finding.** Over ~300 lines, or more than the approved unit → send back to split, do not review it. A batch is judged as a whole against the same bar.
 - **Never pre-judge a finding.** No "do not flag" in a prompt. A batch gets the same scrutiny, only fewer dispatches.
 - **Stop rule.** Stop when every changed file is read once, all four rows are confirmed or flipped, the tests are read, and each surviving finding has a severity and file:line. Then write the report and end.
 
@@ -68,12 +68,12 @@ Keep it proportional: a one-line fix earns a glance at each lens, not a paragrap
 
 **Security is the diff, not the audit.** Scan only what this unit changed. Threat models, dependencies, and privacy are the milestone security audit's job — name it in one line and move on.
 
-**One verdict, the worst row.** There are not four verdicts, and a green code lens does not dilute a Critical security row. The controller routes on that single verdict and increments one cycle.
+**One verdict, the worst row.** There are not four verdicts, and a green code lens does not dilute a Critical security row. The controller routes on that single verdict and counts only send-backs.
 
 ## Procedure
 
 1. **Check size first.** Oversized or out of scope: stop and send it back (see Core Rules). Then set the tier (Light / Standard / Deep) and say which.
-2. **Read the claims, not the trust.** The brief says what was requested; the report says what the implementer believes it built. Both are claims. Judge the diff on its merits — a stated rationale ("kept it simple per YAGNI") never downgrades a finding's severity. For a batch, also check **uniformity**: every member's change should be the same shape. One member that quietly did something different is a finding — a batch is the one place a scope slip hides well.
+2. **Read the claims, not the trust.** The brief says what was requested; the report says what the implementer believes it built. Both are claims. Judge the diff on its merits — a stated rationale ("kept it simple per YAGNI") never downgrades a finding's severity. Check every member against its own criteria. For a mechanical batch, also check **uniformity**: every member's change should be the same shape. One member that quietly did something different is a finding — a batch is the one place a scope slip hides well.
 3. **Tests first, then the diff.** Tests reveal intent: do they test behavior rather than mocks, cover the edge cases, and would they catch a regression? Then walk the diff and confirm or flip each of the four gate rows, checking it satisfies the task's criteria and nothing more.
 4. **Substantiate, then report.**
    - Check each candidate against the specific caller, guard, or test it needs; drop it if that rules it out.
@@ -88,10 +88,10 @@ Keep it proportional: a one-line fix earns a glance at each lens, not a paragrap
 - **Important:** a real defect or a broken convention. Fix before proceeding.
 - **Minor:** style, naming, small improvements, non-blocking. Note, do not block.
 
-Write the report to `<scratch>/specs-NNN-slug/unit-<N>-review.md` (the same scratch dir as the brief and report; or reply with it if standalone), ordered by leverage, not discovery order. **One file per unit** — a later unit must never overwrite an earlier unit's verdict, because the final review reads them all.
+Return the report for the coordinator to append to `<scratch>/specs-NNN-slug/unit-<N>-review.md` (the same scratch dir as the brief and report; or reply with it if standalone), ordered by leverage, not discovery order. **One file per unit** — a later unit must never overwrite an earlier unit's verdict, because the final review reads them all.
 
 ```markdown
-**Verdict:** Ready | Not ready | Ready with fixes — <one or two sentences; the worst lens>
+**Verdict:** Ready | Not ready — <one or two sentences; the worst lens>
 
 ### Gate
 
@@ -129,9 +129,7 @@ The Gate table is the report's core — a reader should see all four lens status
 
 The controller routes; the reviewer only names where the problem lives: code → `implement`, task list → the task plan, design → the design step, requirement → the roadmap (delta revision, then gate two), PRD → the brainstorm step.
 
-- **Sending back:** increment `cycle` (only a send-back increments it), set `next`, add a one-line note. At `cycle_cap`, park with a ruling and ask the human.
-- **Clean or minor-only:** the unit is done. The branch lands once per feature, after the final review.
-- **Re-review** after fixes is a fresh, bounded review of the new diff — it cannot wander onto untouched code.
+Follow the [loop transitions](../SKILL.md) for send-backs and integration. Append the reviewed range and verdict for each attempt. On a delta review check prior findings and affected lenses against the new diff. Carry forward unchanged evidence explicitly.
 
 ## Red Flags
 

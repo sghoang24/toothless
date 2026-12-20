@@ -38,7 +38,7 @@ question at a time** and wait for the answer before the next — never a batch.
 
 - What's the riskiest assumption in this order? What would invalidate it?
 - Any spec likely to churn requirements mid-build?
-- What's the fallback if a task overruns its cycle cap (park it with a ruling and continue)?
+- Which decision will the human need if a unit reaches its cycle cap?
 
 ## Layout preference
 

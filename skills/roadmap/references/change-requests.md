@@ -18,7 +18,7 @@ itself, using the same skeleton. There is still only one writer for that project
 
 | #     | State                                                                  | Route                                                           | What happens                                                                                                                                                                                                                                                                 |
 | ----- | ---------------------------------------------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **A** | Spec approved, nothing built yet (`status: todo`)                      | `roadmap` → **Revise**                                          | Edit `spec.md` in place: bump `Revision:`, add a change-log entry, re-run gate two. The task plan then runs its first plan.                                                                                                                                                     |
+| **A** | Spec approved, nothing built yet (`status: todo`)                      | `roadmap` → **Revise**                                          | Edit `spec.md` in place: bump `Revision:`, add a change-log entry, re-run gate two. Check design impact before the first plan.                                                                                                                                                     |
 | **B** | Feature mid-build (some tasks ticked)                                  | `roadmap` → **Revise** → task-plan revision-delta              | Only NEW/CHANGED requirements get tasks. Unbuilt superseded tasks are struck through (`~~T4~~ dropped: …`), built ones stay. Nothing already merged is rewritten.                                                                                                            |
 | **C** | Feature `done` and shipped — **new or extended behaviour**             | `roadmap` → **Replan** → a **follow-up feature** (`00N-slug-2`) | Normal pipeline: new feature row, new spec, new branch, new PR, new ledger row. **Do not edit the shipped spec.** Its AC, its `review.md`, and its PR are the record of what "correct" meant at that point in time; editing it rewrites history and breaks every link to it. |
 | **D** | Feature shipped — the shipped behaviour is **wrong** (bug, regression) | debugging (+ a small task)                                    | Not a spec change. A defect against an unchanged requirement is a fix, not a revision. If it is big enough to need its own PR, it is a follow-up feature.                                                                                                                    |
@@ -53,7 +53,7 @@ PRD first.**
    need it too.
 5. **Re-run gate two** with Lavish — the human approves the changed criteria. Same gate, no shortcut
    because "only one AC moved".
-6. **Set `status: approved`** once they do, then hand off per state:
+6. **Set `status: approved`** only after acceptance. Check design impact below before handoff:
    - **A:** the task plan (first plan).
    - **B:** the task plan (revision-delta mode) with the change log as its input.
 
@@ -61,8 +61,8 @@ PRD first.**
 
 - **The design may be stale.** If the revision touches an interface, a data model, or a screen,
   `specs/NNN-slug/design.md` and `docs/architecture/architecture.md` may no longer match it. Set the
-  feature's `status.md` `next: design` and let the design step re-validate the delta at the Light
-  tier — it does not re-design the feature from scratch. A wording-only revision skips this.
+  feature's `status.md` `next: design` and apply [system-design](../../system-design/SKILL.md) at the actual risk tier.
+  Resolve any project boundary change before detailing the phase. Preserve valid decisions for wording-only revisions.
 - **`tasks.md` records the revision it was planned from.** Its header line
   (`Spec: specs/NNN-slug/spec.md — Revision <date>`) must be updated on the next plan, or
   the task plan's delta mode cannot tell what moved.

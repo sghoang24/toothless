@@ -1,6 +1,6 @@
 ---
 name: git-worktrees
-description: "You MUST use this to run work in parallel: an isolated git worktree on its own branch, so each agent (or spec) gets a separate workspace without colliding. The goal is one branch and a clean main tree per piece of work, torn down when it lands. You are not allowed to check the same branch out in two worktrees, and you must never force-remove a worktree with uncommitted work. Trigger phrases: worktree, parallel agents, isolated checkout, clean up worktree."
+description: "Create or resume one isolated Git worktree per feature for parallel development. Use for branch isolation, worktree setup and safe cleanup after landing."
 argument-hint: "Point at the work, e.g. 002-search (spec id) or a branch name."
 ---
 
@@ -30,8 +30,8 @@ Per `AGENTS.md`, one feature = one branch = one PR. When several features are re
 
 - **One branch, one worktree.** Git refuses a branch checked out in two worktrees; don't fight it.
 - **Name for the work, not the person.** Use the spec id (`002-search`), so the space is traceable to the plan.
-- **Create the branch first** (or let the worktree create it), named `feat/NNN-slug` per `AGENTS.md`.
-- **Verify a clean baseline.** Run the project's setup and its test command in the new worktree before starting — a red baseline you didn't cause goes in your report by name.
+- Keep all units and fixes on the same feature branch. Only the coordinator allocates worktrees.
+- Verify the workspace and baseline using [implementation policy](../development-loop/references/implement.md).
 - **Never force-remove a worktree with uncommitted work.** If it has changes, stop and ask; it may be the user's in-progress work.
 - **Clean up when the branch is done.** Once the branch is landed or discarded (the phase-close step), remove its worktree (this skill owns that clean-up).
 
@@ -39,21 +39,21 @@ Per `AGENTS.md`, one feature = one branch = one PR. When several features are re
 
 ### 1. Pick the work and its branch
 
-From the roadmap (`specs/_roadmap.md`) and the feature's `specs/NNN-slug/status.md`, pick an independent feature that can run in parallel. Its branch is `feat/NNN-slug` (`AGENTS.md`). Confirm it isn't already checked out somewhere: `git worktree list`.
+Check the assigned branch, directory and recorded base against `git worktree list` and branch history. Reuse a matching workspace on resume. If an existing branch has no checkout, verify ownership and attach it without `-b`. Stop on ambiguous ownership.
 
 ### 2. Create the worktree
 
 Place it as a sibling of the main repo so it's easy to find and outside the working tree:
 
 ```bash
-git worktree add -b feat/NNN-slug ../<repo>-NNN-slug
+git worktree add -b feat/NNN-slug ../repo-NNN-slug <target-sha>
 ```
 
-For a throwaway comparison, add one on an existing branch instead of `-b`.
+Replace the placeholders with the feature ID, sibling path and verified target SHA. Never default to the coordinator checkout HEAD.
 
 ### 3. Set up and verify the baseline
 
-In the new worktree, install dependencies and run the project's declared test command (`AGENTS.md` — e.g. its setup + test targets) to confirm a clean baseline before writing anything. A red baseline you didn't cause goes in your report by name.
+Check setup and environment. Reuse baseline evidence only for identical inputs and environment. Otherwise run the declared baseline. Report failures before editing and respect installation permissions.
 
 ### 4. Work
 
@@ -61,7 +61,7 @@ Hand the worktree to the loop — `implement -> review`. Whoever is coordinating
 
 ### 5. Clean up
 
-When the branch is finished and merged (or discarded), remove the worktree:
+After verified integration or explicit discard, check the worktree is clean before removing it.
 
 ```bash
 git worktree remove ../<repo>-NNN-slug
@@ -83,8 +83,8 @@ Pass `--force` **only** after confirming there are no uncommitted changes you'd 
 
 A worktree is used correctly when ALL are true:
 
-- [ ] It's on its own `feat/NNN-slug` branch, and `git worktree list` shows no branch in two places.
+- [ ] Each parallel feature has one isolated branch and worktree.
 - [ ] It's a sibling of the main repo, named for the spec.
-- [ ] Dependencies installed and the test command run — baseline confirmed green (or the pre-existing red named).
+- [ ] Applicable baseline evidence is current.
 - [ ] Work was done through the loop; the main tree stayed clean.
 - [ ] When finished, the worktree was removed (no force while uncommitted work existed) and `git worktree prune` run.

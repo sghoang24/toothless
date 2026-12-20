@@ -1,12 +1,12 @@
 # Right-sizing the design
 
 The single most common design failure is not a missing box — it is designing a
-small system like a large one. Depth is a **dial**, set by the spec's real
+small system like a large one. Choose depth based on the approved scope and its real
 complexity, not a default you always turn to maximum.
 
 ## Pick the tier
 
-Read the spec and ask: how many components? how much data ownership? how many
+Read the mode inputs and ask: how many components? how much data ownership? how many
 interfaces others depend on? how expensive to reverse a wrong call? Then choose:
 
 | Tier         | Choose when                                                                  | The design covers                                                             | Skip                                                    |
@@ -16,7 +16,7 @@ interfaces others depend on? how expensive to reverse a wrong call? Then choose:
 | **Deep**     | Multi-service; data-sensitive; high blast radius; hard to reverse; regulated | Boundaries + contracts, failure modes, scaling, security, migration, ADRs     | Nothing with real risk — but still cut anything obvious |
 
 State your tier in one line when you start drafting: _which_ and _why_.
-If you're between two tiers, **take the smaller one** and say so.
+Prefer the simpler treatment only when the risks are understood. Escalate uncertain high-impact decisions.
 
 ## What each tier does and does not need
 
