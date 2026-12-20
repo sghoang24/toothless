@@ -5,13 +5,17 @@ Keep only the sections the chosen tier needs; delete the rest. Merge new designs
 into the existing file rather than replacing it.
 
 ```markdown
+---
+status: draft # approved only after explicit acceptance
+revision: A1
+---
 # Architecture
 
 ## Context
 
 What this system is and the problem it solves, in a few lines. Link the PRD
-(`docs/product/PRD.md`) and the specs it implements. Note the current revision /
-date so readers know how fresh it is.
+(`docs/product/PRD.md`) and approved roadmap (`specs/_roadmap.md`). Record the key requirements,
+stack constraints and approval reference. Link relevant specs only if they already exist.
 
 ## Components
 
@@ -28,15 +32,17 @@ trust boundary sits (what's authenticated, what's public).
 
 ## Data model
 
-The entities, their key fields, and **who owns (writes) each**. Note the store
-(DB, cache, bucket, queue). At Standard/Deep, an `erd` diagram can carry this;
-link it instead of re-listing every column.
+Identify conceptual entities, relationships, authoritative writers and storage boundaries.
+Keep field definitions and migration plans in the owning phase design.
 
 ## Interfaces and contracts
 
-Each interface other code or another service depends on: HTTP endpoints, message
-shapes, function/module boundaries, events. Give the shape, not just the name.
-Note versioning/back-compat expectations if callers are external.
+Describe component interactions, shared conventions and compatibility guarantees.
+Link concrete schemas and payloads when their owning features define them.
+
+## Runtime and UI foundations
+
+Deployment units, external dependencies, trust and access controls, and shared UI conventions when applicable.
 
 ## Data / request flow
 

@@ -10,7 +10,8 @@ lives in exactly one place.
 | **Requirement**           | A product-level need with an ID (`FR-n`, `NFR-n`).                                                                         | `docs/product/PRD.md`                                         |
 | **Feature**               | The unit of work: a vertical slice with observable behavior. Covers one or more requirements.                              | named in `specs/_roadmap.md`; folder `specs/NNN-slug/`        |
 | **Spec**                  | One feature's agreed requirements, with testable acceptance criteria (`AC-n`).                                             | `specs/NNN-slug/spec.md`                                      |
-| **Design**                | The shape of the solution for one feature: data model, interfaces, flows, screens. May be recorded as "skipped: <reason>". | `specs/NNN-slug/design.md`                                    |
+| **Project architecture** | Shared components, ownership and conventions | `docs/architecture/architecture.md` |
+| **Phase design** | Concrete contracts and flows | Owner `design.md` or plan entry |
 | **Task** | A testable behavior assigned to one execution unit. | `specs/NNN-slug/tasks.md` |
 | **Review**                | The feature-level roll-up of the unit reviews, with the return path.                                                       | `specs/NNN-slug/review.md`                                    |
 | **Phase**                 | A milestone grouping features that together deliver something runnable.                                                    | `specs/_roadmap.md`                                           |
@@ -23,9 +24,8 @@ Three mappings, never mixed:
 - **Feature → phase:** the roadmap groups features into phases. Phase membership and
   order live in `specs/_roadmap.md`, not in the feature folder.
 - **Feature → tasks:** `planning` turns one feature's acceptance criteria and
-  design into tasks in the feature's `tasks.md`. The criteria are the required input;
-  the design is an enrichment. A feature with no design is still plannable — the
-  technical calls it forces are recorded as **plan calls**.
+  design into tasks. Managed planning follows phase design. Standalone plans may record
+  reversible local decisions as plan calls.
 
 ## The current spec and its revisions
 
@@ -68,14 +68,9 @@ A new revision is new work, but only its delta gets planned:
 - **`specs/`** holds the working artifacts: the roadmap, the cursor, and one folder
   per feature with its spec, design, tasks, review, and status.
 - **`specs/_roadmap.md`** is the only place phases and the feature list live.
-- **`specs/_state.md`** is the cursor (current phase and feature). The roadmap owns
-  it; every other skill only reads it.
+- **`specs/_state.md`** tracks the current phase and feature. The coordinator advances it at handoff.
 - **`specs/NNN-slug/status.md`** is the only place one feature's own progress lives.
-- **`docs/`** holds system-level reference that changes rarely: the PRD,
-  `architecture.md`, and ADRs. Per-feature design does **not** live here; it lives
-  in the feature folder. Shared UI foundations (navigation shell, design tokens)
-  are built by the first feature that needs them and recorded in `architecture.md`
-  or an ADR.
+- **`docs/`** holds the PRD, architecture, ADRs and shared UI foundations in `docs/design/`. Feature-level decisions live in the owning feature folder.
 
 ## One roadmap file, not one per phase
 
@@ -98,11 +93,11 @@ When two files disagree, the owner wins:
 | What does the product need?                   | PRD                                 |
 | What is "correct" for this feature?           | `spec.md` (its acceptance criteria) |
 | Which phase, and in what order?               | the roadmap                         |
-| What shape does this feature's solution take? | `design.md`                         |
+| What shape does this feature take? | Owner `design.md` or approved plan entry |
 | What was decided for the whole system?        | `architecture.md` and ADRs          |
 
 A feature design must not contradict `architecture.md` or an ADR. If it has to,
-record a new ADR first, then update `architecture.md`.
+route the affected decision to project mode for approval before updating shared records.
 
 ## Status tracking
 

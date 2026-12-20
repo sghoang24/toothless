@@ -29,9 +29,9 @@ undecided goes into that feature's "Open questions" section.
 
 - PRD (approved): {PRD_PATH}
 - Roadmap (approved): {ROADMAP_PATH}
-- Architecture, if it exists: {ARCHITECTURE_PATH}
+- Relevant approved architecture constraints and owners: {ARCHITECTURE_PATH}
 - Conventions: {AGENTS_MD_PATH}
-- Specs already written for earlier phases (for consistency and shared interfaces): {PRIOR_SPECS}
+- Only directly consumed earlier contracts or spec excerpts: {PRIOR_SPECS}
 - Existing code relevant to this phase, if any: {CODE_CONTEXT}
 
 ## Your phase
@@ -41,7 +41,7 @@ Goal: {PHASE_GOAL}
 Exit criteria:
 {PHASE_EXIT_CRITERIA}
 
-The features of this phase, exactly as the approved roadmap defines them — these IDs, slugs,
+Writable scope only. These approved rows identify missing or rejected specs. All other features and existing approvals are read-only. These IDs, slugs,
 `covers`, and `depends_on` are FIXED. Do not renumber, rename, add, or drop a feature:
 
 {FEATURE_ROWS_VERBATIM}
@@ -51,7 +51,7 @@ Their one-line descriptions:
 
 ## What to write
 
-For EACH feature above, write `specs/{ID}/spec.md` using exactly this skeleton:
+For EACH writable row above, write `specs/{ID}/spec.md` using exactly this skeleton:
 
 ---
 feature: {ID}
@@ -132,11 +132,11 @@ Reply with a short report (the specs themselves live in the files):
 
 Treat the report as **claims, not evidence**:
 
-- [ ] Every feature of the phase has `specs/{ID}/spec.md` on disk, with the frontmatter intact
+- [ ] Only assigned files changed. Each assigned `specs/{ID}/spec.md` exists with the frontmatter intact
       (`feature`, `phase`, `covers`, `depends_on` matching `_roadmap.md` **verbatim**).
 - [ ] Every `AC-n` appears in the AC → requirement mapping table, and every mapped requirement is
       in that feature's `covers`.
-- [ ] Every requirement in the phase's `covers` is served by at least one AC.
+- [ ] Together with preserved approved specs, assigned criteria cover the active requirements.
 - [ ] No feature has more than 8 ACs; if one does, it is a roadmap defect — send it to the human,
       do not let the subagent split it.
 - [ ] Cross-feature consistency: a shared surface (a `make` target, a shared entity, an interface)

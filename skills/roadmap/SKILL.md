@@ -36,7 +36,8 @@ This skill owns phases, the feature list, **and the feature specs** (written by 
 
 ## Pick the mode
 
-- **Create:** no `specs/_roadmap.md` yet, or the user asks to start over.
+- **Create:** no roadmap yet or an unfinished draft. Resume at the pending decision. Never restart approved steps automatically.
+- **Specify:** roadmap approved and active specs pending. Resume at step 6 after project architecture approval.
 - **Replan:** `_roadmap.md` exists and either every feature of the current phase is `done`, the PRD changed, a blocked feature shows the plan is wrong, or the user asks to change scope.
 - **Revise:** a feature's `spec.md` is `approved` and someone wants it different — after the roadmap, mid-build, or after it shipped. Pick this whenever the request changes an existing requirement rather than adding a new feature. The routing rules — and why a shipped feature gets a follow-up feature instead — are in [references/change-requests.md](./references/change-requests.md).
 
@@ -84,20 +85,22 @@ Show it with the **`lavish`** skill — the roadmap artifact (phases, features w
 
 This is **gate one**: the human approves the _slicing_ — phases, feature boundaries, `covers`, `depends_on` — before any spec gets written. Fold their feedback into `_roadmap.md` and re-show while it is still changing. Only the current phase needs full detail in the artifact; later phases show available outlines.
 
-### 6. Write the specs, review them, then set up specs/
+**Handoff after gate one.** Save `status: approved` in `specs/_roadmap.md` immediately. In a managed run return to [fight](../fight/SKILL.md) for `system-design project`. A roadmap-only request ends here. Approval of the roadmap does not approve architecture or acceptance criteria.
 
-Approval of the roadmap is **not** the end of this skill: the human's yes starts this step. A run that stops after step 5 produced one file and is incomplete.
+### 6. Specify the active phase
 
-**6a. Dispatch one [spec writer](./references/spec-writer-prompt.md) for the active phase only.** Include approved rows, covered PRD requirements, shared constraints and exit criteria. Skip unchanged approved specs. Keep later work as roadmap outlines.
+For managed work require approved project architecture before dispatch. If missing or materially affected, resolve the project decision before drafting. On phase changes reuse the approved baseline. For standalone specification use approved roadmap rows and available constraints.
 
-**6b. Check what came back, then review the specs with Lavish (gate two).** Treat the report as claims: verify each feature has its `spec.md` on disk with `covers`/`depends_on` matching `_roadmap.md` verbatim, every `AC-n` mapped to a requirement in the `AC → requirement mapping` table, and no feature over ~8 ACs. Then show the active phase's pending specs in a Lavish artifact (one section per feature) and let the human approve the _content_ — acceptance criteria and open questions. This gate is separate from gate one on purpose: gate one fixes what the features _are_, gate two fixes what "correct" _means_ for each. On approval, set each spec's frontmatter `status: approved`. A rejected spec is re-dispatched **for its phase only**, with the feedback verbatim and the accepted specs marked as untouchable.
+**6a. Dispatch one [spec writer](./references/spec-writer-prompt.md) only for missing or rejected active specs.** Send writable rows separately from read-only dependencies, covered PRD requirements, architecture constraints and exit criteria. Resume valid drafts at 6b. Skip dispatch for an empty write set. Approved changes use Revise.
+
+**6b. Check what came back, then review the specs with Lavish (gate two).** Treat the report as claims: verify each feature has its `spec.md` on disk with `covers`/`depends_on` matching `_roadmap.md` verbatim, every `AC-n` mapped to a requirement in the `AC → requirement mapping` table, and no feature over ~8 ACs. Then show the active phase's pending specs in a Lavish artifact or the step 5 Markdown fallback (one section per feature) and let the human approve the _content_ — acceptance criteria and open questions. This gate is separate from gate one on purpose: gate one fixes what the features _are_, gate two fixes what "correct" _means_ for each. On explicit approval, set only each accepted spec's frontmatter `status: approved`. A rejected spec is re-dispatched **for its phase only**, with the feedback verbatim and the accepted specs marked as untouchable.
 
 **6c. Files (always — pipeline or standalone):**
 
-- Set `_roadmap.md` to `status: approved`.
-- Initialize `specs/_state.md` or update only the active cursor.
+- Check that the roadmap is already approved. Do not grant approval here.
+- Initialize `specs/_state.md` or update only the active cursor. Preserve progress on resume.
 - Initialize `specs/_status.md` only if absent. Preserve all prior landings.
-- Create `specs/NNN-slug/status.md` for the features of the **current phase only** (`status: todo`, `units: {}`, `cycle_cap: 3`, `next: design`). Template in `references/templates.md`. It is a **cursor** — `feature`, `phase`, `covers`, and `depends_on` stay in `_roadmap.md` and are not repeated here.
+- Initialize missing active cursors for new work via [templates](./references/templates.md). Advance `next: spec` to `next: design` only on accepted features. Keep existing unit progress.
 - Do **not** write `design.md` or `tasks.md`.
 - Set `current_feature` to the first unfinished ready feature in roadmap order. Preserve an active run on resume.
 
@@ -105,7 +108,7 @@ Keep existing future specs for revalidation on activation. Avoid speculative spe
 
 Initialize missing state only for unstarted work. Preserve ledgers, progress and approvals. Follow [state recovery](./references/templates.md) on resume.
 
-**6d. Handoff:** **in the pipeline**, the next step is the design for that feature (or the task plan if there is no design step) and nothing else. **On its own**, start nothing — name the next step in one line. Either way, the 6c files exist before you stop.
+**6d. Handoff:** Return to the coordinator for `system-design phase` across the approved active scope. Standalone requests stop here.
 
 ## Replan mode
 
@@ -115,8 +118,8 @@ Initialize missing state only for unstarted work. Preserve ledgers, progress and
 4. **Re-run the coverage check** against the current PRD (the PRD may have changed).
 5. **Adjust later phases:** reorder, split, add, or drop features. Explain every change in one line each. For a change that alters later phases, get the user's approval in one message.
 6. **Mid-phase change requests:** add a feature to the current phase only if it is needed to meet its exit criteria; otherwise put it in a later phase or the backlog section.
-7. **Refresh active scope only.** On activation check existing specs against approved rows and the current PRD. Preserve matching approved revisions, revise drift by delta and send missing or draft specs through steps 6a–6b. Never infer approval. Initialize only missing state and set `next: design` after approval.
-8. **Hand back, do not advance.** Replan never flips a phase to `done` and never opens the next one — **closing a phase** owns that, because it holds the last landing's evidence and the release gate. When the plan changed, say what changed, then hand the phase's first ready feature back to the design step (on its own, name that step in one line and stop). If the phase is finished and only needs closing, say so and stop — closing is the phase-close step's job.
+7. **Refresh active scope only.** Check approved rows and PRD changes against the project baseline first. Resolve any material architecture delta in project mode. Reuse unchanged approvals. Route drift through Revise and missing or pending specs through step 6. Do not reset progress.
+8. Return changed scope to the coordinator for phase design. Only phase closure advances a phase. Revisit project decisions only when impacted.
 
 If a feature is `blocked` because its spec or the PRD was wrong, send the user to the brainstorm step (project mode when the PRD changes; otherwise fix the spec here through the spec writer), then come back here to replan.
 
@@ -133,13 +136,13 @@ Always:
 
 - `roadmap` is the **only writer** of `spec.md`. One writer, one format.
 - **Never create a second dated spec file.** History lives in the `Revision:` line, the change log, and git (`git log -p specs/NNN-slug/spec.md`). If a project has no usable version control, opt into `specs/NNN-slug/history/YYYY-MM-DD-spec.md` snapshots — no skill reads them.
-- The **design can go stale**: if an interface, data model, or screen moved, set the feature's `status.md` `next: design` so the design step re-validates the delta at the Light tier. A wording-only revision skips that.
+- Recheck affected decisions in `system-design phase` at their actual risk tier. Set `next: design` for changed interfaces, data, security or screens. Wording-only revisions preserve valid decisions.
 - The next plan must update `tasks.md`'s `Spec: … Revision <date>` header, or delta planning cannot tell what moved.
 
 ## Rules
 
 - Expand future outlines as phases become current. Capture shared constraints early.
-- **Specs are dispatched, never written inline.** One spec-writer subagent per phase, with crafted context from [references/spec-writer-prompt.md](./references/spec-writer-prompt.md) — never this session's history.
+- Dispatch new specs through the [spec writer](./references/spec-writer-prompt.md). Use Revise for existing approvals.
 - **Two gates, both real.** Gate one: the human approves the slicing. Gate two: the human approves the specs' acceptance criteria and open questions. Neither is "sounds good" to a summary. A revision re-runs gate two — no shortcut for "it was only one AC".
 - **One writer of `spec.md`.** This skill. The brainstorm step contributes a change brief; a second writer means a second format. A revision re-runs gate two — no shortcut for "it was only one AC".
 - **One source of truth:** `_roadmap.md` for phases and features, `_state.md` for where we are now, `_status.md` for the landed-PR ledger, each `status.md` for one feature, each `spec.md` for what "correct" means. Update them the moment something changes, before moving on.
@@ -159,7 +162,7 @@ Use `next` for the pending action. [Development loop](../development-loop/SKILL.
 | "Spec the whole backlog now" | Approve the active phase only. |
 | "I'll split by layer: DB, then API, then UI"        | Nothing runs until the end. Slice vertically.                                                   |
 | "I'll write the specs myself while I'm here"        | Dispatch a spec writer per phase. You own the gates and the checks, not the drafting.           |
-| "The roadmap is approved, so the specs can wait"    | Gate one approves the slicing; gate two approves the specs. No design starts until gate two.    |
+| "Specs must precede every design" | Project design uses gate one. Phase details need gate two. |
 | "I'll skip the Lavish review, it's clearly right"   | Both gates are Lavish reviews. A gate you did not run is a gate you did not pass.               |
 | "The specs for later phases might drift, fine"      | Re-validate them at replan (step 7). A stale spec goes back through gate two, delta only.       |
 | "I'll write a new dated spec file for the change"   | Bump `Revision:` in `spec.md`. A second current spec means half the readers pick the wrong one. |
@@ -169,25 +172,28 @@ Use `next` for the pending action. [Development loop](../development-loop/SKILL.
 | "The phase's features all merged, so I'll close it" | Closing a phase is its own step — exit criteria with evidence, then your explicit yes.         |
 | "The phase probably met its exit criteria"          | Verify, or ask.                                                                                 |
 | "The PRD has no IDs, I'll skip coverage"            | Add IDs, then check coverage.                                                                   |
-| "The roadmap is approved, so I'm done"              | Approval starts step 6. Without the specs and 6c's files the run is incomplete.                 |
+| "Roadmap approval authorizes implementation" | Check the remaining gates in fight. |
 
 ## Completion Check
 
-**Create and Replan modes** are done when ALL are true:
+**Roadmap scope** ends after the following checks.
 
 - [ ] Active features have IDs, intent, coverage and dependencies. Every requirement is covered or explicitly deferred.
 - [ ] Phases are ordered by dependency with verifiable exit criteria; only the current phase carries prose detail.
-- [ ] `specs/_roadmap.md` is written, the human **approved it through a Lavish review** (gate one), and its `status` is `approved`, not `draft`.
+- [ ] `specs/_roadmap.md` is written, the human **approved it through the agreed review** (gate one), and its `status` is `approved`, not `draft`.
+
+**Specification scope** additionally requires the following checks.
+
 - [ ] Every active feature has `specs/NNN-slug/spec.md` on disk, written by a dispatched spec writer — with `feature`, `phase`, `covers`, `depends_on` matching `_roadmap.md`, a `Revision:` line, testable `AC-n`, and an `AC → requirement mapping` table.
-- [ ] The specs were **approved through a Lavish review** (gate two) and every active spec's frontmatter reads `status: approved`; no feature carries more than ~8 ACs.
+- [ ] The specs were **approved through the agreed review** (gate two) and every active spec's frontmatter reads `status: approved`; no feature carries more than ~8 ACs.
 - [ ] `specs/_state.md` exists and `current_feature` is the first ready feature whose dependencies are all `done`.
 - [ ] The landed PR ledger exists and prior entries are preserved.
 - [ ] Current features have `status.md` with unit state and the next step.
 - [ ] No `design.md` or `tasks.md` was written here, and no code was touched.
-- [ ] The handoff was made (pipeline: the design step for the current feature; standalone: the next step named in one line).
+- [ ] The coordinator received the approved phase scope or the requested standalone deliverable.
 
 **Revise mode** is complete when: the change was routed by feature state (`todo`/`doing` → revise; `done` → follow-up feature; PRD wrong → project mode); `spec.md` was rewritten as a stand-alone document with a bumped `Revision:` and a `NEW`/`CHANGED`/`UNCHANGED` change log; AC IDs stayed stable; gate two approved the changed criteria and `status` is back to `approved`; and a design touching an interface, data model, or screen sent the feature to `next: design`. No second dated spec file was created.
 
 **No mode here closes a phase.** Marking a phase `done` and opening the next one is the phase-close step's job, after the human approves the release gate.
 
-Missing `spec.md` for any active feature, or `_state.md` / `_status.md`, or a `status.md` for a **current-phase** feature, means the run stopped early: finish step 6 before reporting anything as done.
+When specifying the active phase, finish step 6 before claiming specification complete. A roadmap-only handoff needs only the approved roadmap.

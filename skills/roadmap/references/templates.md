@@ -44,7 +44,7 @@ Goal: <one sentence>
 Exit criteria:
 
 - <verifiable>
-      Features: # cut now — their specs are written in step 6; only the prose detail is lazy
+      Features: # outline only until activation
 - 0NN-<slug> — <one line> — covers: FR-9, NFR-4 — depends_on: 00M
 
 ## Backlog (unscheduled)
@@ -84,7 +84,7 @@ guess feature IDs to fill the gap — a made-up feature produces a made-up spec.
 
 ## specs/NNN-slug/spec.md
 
-One per feature, for **every** feature of **every** phase. Written by the spec-writer subagent
+One per active feature. Future phases retain outlines until activation. Written by the spec-writer subagent
 ([spec-writer-prompt.md](./spec-writer-prompt.md)), checked and approved by `roadmap`.
 
 ```markdown
@@ -138,8 +138,7 @@ Rules for a spec:
 - Every `AC-n` traces to a `FR-n`/`NFR-n` or a phase exit criterion, and every one appears in the
   mapping table. An unmapped AC is a defect.
 - At most ~8 acceptance criteria. More means the feature should be split — report it, do not split it.
-- `status: spec` means written but not approved; the task plan refuses to run against it. The design
-  and the task plan only trust `status: approved`.
+- Only `status: approved` specs can drive phase design and planning.
 - A revision is a new `Revision:` line plus a change log at the top; the body stays a complete,
   stand-alone document (never a diff).
 
@@ -230,7 +229,7 @@ made this file look like a second spec. Keep it short.
 status: todo # todo | doing | blocked | done
 units: {} # U1: {status: pending, cycle: 0, base: null, head: null, evidence: null, review: null}
 cycle_cap: 3 # per unit
-next: design # one-line pointer, e.g. "design", "implement T3", "fix review blocker B1"
+next: design # phase detail after spec approval, never project setup
 notes: |
   <short, newest first>
 ```

@@ -7,7 +7,7 @@ description: "Use /fight, fight mode or continue to coordinate a project, featur
 
 ## Inputs
 
-You are the single coordinator. Read project rules, granted permissions, the user's scope and stop condition. Resume from `specs/_state.md` and the active feature's `status.md`. Load only the relevant roadmap rows, approved revision, design references and plan. Inspect actual revisions before trusting saved progress.
+You are the single coordinator. Read project rules, permissions and stop condition. On resume inspect approved artifacts and current revisions. Load only the relevant sections. The phase cursor `specs/_state.md` and feature `status.md` may not exist during project setup.
 
 ## When to Use
 
@@ -24,9 +24,12 @@ Use for managed delivery and substantial changes. **Do NOT use** for questions, 
 
 1. **Classify scope.**
    - Quick requires explicit, unambiguous, low-risk intent, one concern, an existing pattern and no contract, schema, permission or dependency change. Record the instruction, acceptance check, reuse rationale and unit in a short brief. The explicit request supplies approval for this exact scope. Use isolated scratch state if no feature exists. Escalate on scope drift.
-   - Feature reuses approved project context. For standalone work obtain a testable feature spec via [brainstorming](../brainstorming/SKILL.md). In a roadmap use [roadmap](../roadmap/SKILL.md) for missing or changed acceptance criteria.
-   - Project starts with an approved PRD via [brainstorming](../brainstorming/SKILL.md). Use [roadmap](../roadmap/SKILL.md) for roadmap approval and active spec approval. Later phases stay outlines.
-2. **Prepare non-quick work.** Require approved specs. Run [system-design](../system-design/SKILL.md) for shared decisions and feature deltas. Draft [planning](../planning/SKILL.md) from criteria, including [test strategy](../test-strategy/SKILL.md). Approve ordinary design and plan together. Resolve Deep design separately before detailed planning. Confirm design references, checks and approved units before code.
+   - Feature uses the existing project gates below. Without a roadmap obtain a standalone feature spec via [brainstorming](../brainstorming/SKILL.md).
+   - Project starts with an approved PRD via [brainstorming](../brainstorming/SKILL.md). Follow the gates below for new and existing roadmap projects.
+2. **Prepare non-quick work.** Resume at the first unmet gate. Follow [system-design](../system-design/SKILL.md) for both modes. A request for one stage stops at that deliverable.
+   1. Once per project, obtain roadmap approval via [roadmap](../roadmap/SKILL.md) steps 1–5. Run `system-design project` from the PRD and approved roadmap before drafting active specs. Reuse the approved baseline unless a material decision changes.
+   2. For each active phase, use roadmap step 6 for missing or pending specs. Use Revise for changes to approved specs. Require acceptance approval. Then run `system-design phase` and [planning](../planning/SKILL.md) with [test strategy](../test-strategy/SKILL.md) for the entire active phase. Approve ordinary details and plans together. Keep future phases as outlines.
+   3. For explicitly scoped work narrow phase details to the requested feature. Standalone features without a roadmap enter phase mode directly from an approved feature spec. Preserve unaffected approvals. Never repeat setup between features.
 3. **Execute.** Select the first ready feature in dependency order. Use [development-loop](../development-loop/SKILL.md) for all units including quick work. The loop owns verification, retries, independent review and final coverage. Keep `_state.md` as the active cursor and `_status.md` as the landed PR ledger. For quick work keep equivalent evidence in scratch.
 4. **Land.** Follow [closing-a-phase](../closing-a-phase/SKILL.md) for the feature PR. If publication is outside authorization, present the verified candidate and request the missing permission. Stop at the open PR. Require explicit merge approval, confirmed landing and a separate phase release decision. Standalone work has no roadmap transition.
 5. **Release.** Require green [milestone journeys](../e2e-testing/SKILL.md), project checks and explicit deploy approval before [deploy](../deploy/SKILL.md).

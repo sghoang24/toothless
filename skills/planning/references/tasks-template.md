@@ -10,7 +10,8 @@ owns features and phases; this file owns the tasks inside one feature.
 # Tasks — <feature name> (NNN-slug)
 
 Spec: specs/NNN-slug/spec.md — Revision <YYYY-MM-DD> (`status: approved`)
-Design: specs/NNN-slug/design.md → docs/architecture/architecture.md (+ docs/design/ when there's a UI) — omit this line when there is no design
+Architecture: <approved revision and applicable sections for a roadmap project>
+Phase design: <owner reference, approved Deep decision, inline Light delta or reuse rationale>
 Status: planned
 
 ## Tasks

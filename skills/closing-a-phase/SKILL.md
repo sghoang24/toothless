@@ -107,7 +107,7 @@ If they all are:
 4. Mark the finished phase `done`. Mark the next phase `in-progress` only if one exists.
    **This skill is the only place a phase becomes `done`** — not the roadmap, not the deploy step, not a workflow command.
 5. If no phase remains, record completion and stop. Otherwise create missing cursors for new work with `units: {}`, `cycle_cap: 3` and `next: spec`. Preserve existing progress.
-6. Update `_state.md` to the newly opened phase. Route to [roadmap](../roadmap/SKILL.md) steps 6a–6c for missing specs and revalidation of existing ones. Require active spec approval before design.
+6. Advance `_state.md` to the new phase. Expand any sketch through [roadmap](../roadmap/SKILL.md) and approve changed rows before specification. Resume [fight](../fight/SKILL.md) at the active phase gates, reusing approved architecture unless affected. Standalone closure stops after recording the handoff.
 
 ## Red Flags
 
