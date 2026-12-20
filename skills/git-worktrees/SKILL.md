@@ -30,15 +30,15 @@ Per `AGENTS.md`, one feature = one branch = one PR. When several features are re
 
 - **One branch, one worktree.** Git refuses a branch checked out in two worktrees; don't fight it.
 - **Name for the work, not the person.** Use the spec id (`002-search`), so the space is traceable to the plan.
-- **Create the branch first** (or let the worktree create it), named `feat/NNN-slug` per `AGENTS.md`.
-- **Verify a clean baseline.** Run the project's setup and its test command in the new worktree before starting — a red baseline you didn't cause goes in your report by name.
+- Use the project feature branch or a unique temporary unit branch with the recorded feature base.
+- Verify the workspace and baseline using [implementation policy](../development-loop/references/implement.md).
 - **Never force-remove a worktree with uncommitted work.** If it has changes, stop and ask; it may be the user's in-progress work.
 - **Clean up when the branch is done.** Once the branch is landed or discarded (the phase-close step), remove its worktree (this skill owns that clean-up).
 
 ## Procedure
 
 ### 1. Pick the work and its branch
-
+Select the assigned feature or unit and confirm its branch and directory are unused with `git worktree list`. For units use a unique name such as `work/NNN-slug-U2` and supply the exact base SHA to the creation command.
 From the roadmap (`specs/_roadmap.md`) and the feature's `specs/NNN-slug/status.md`, pick an independent feature that can run in parallel. Its branch is `feat/NNN-slug` (`AGENTS.md`). Confirm it isn't already checked out somewhere: `git worktree list`.
 
 ### 2. Create the worktree
@@ -49,11 +49,11 @@ Place it as a sibling of the main repo so it's easy to find and outside the work
 git worktree add -b feat/NNN-slug ../<repo>-NNN-slug
 ```
 
-For a throwaway comparison, add one on an existing branch instead of `-b`.
+For a unit use `git worktree add -b work/NNN-slug-U2 ../repo-NNN-slug-U2 <base-sha>` with actual values.
 
 ### 3. Set up and verify the baseline
 
-In the new worktree, install dependencies and run the project's declared test command (`AGENTS.md` — e.g. its setup + test targets) to confirm a clean baseline before writing anything. A red baseline you didn't cause goes in your report by name.
+Check setup and environment. Reuse baseline evidence only for identical inputs and environment. Otherwise run the declared baseline. Report failures before editing and respect installation permissions.
 
 ### 4. Work
 
@@ -61,7 +61,7 @@ Hand the worktree to the loop — `implement -> review`. Whoever is coordinating
 
 ### 5. Clean up
 
-When the branch is finished and merged (or discarded), remove the worktree:
+After verified integration or explicit discard, check the worktree is clean before removing it.
 
 ```bash
 git worktree remove ../<repo>-NNN-slug
@@ -83,8 +83,8 @@ Pass `--force` **only** after confirming there are no uncommitted changes you'd 
 
 A worktree is used correctly when ALL are true:
 
-- [ ] It's on its own `feat/NNN-slug` branch, and `git worktree list` shows no branch in two places.
+- [ ] Each feature or temporary unit has an isolated branch and worktree.
 - [ ] It's a sibling of the main repo, named for the spec.
-- [ ] Dependencies installed and the test command run — baseline confirmed green (or the pre-existing red named).
+- [ ] Applicable baseline evidence is current.
 - [ ] Work was done through the loop; the main tree stayed clean.
 - [ ] When finished, the worktree was removed (no force while uncommitted work existed) and `git worktree prune` run.

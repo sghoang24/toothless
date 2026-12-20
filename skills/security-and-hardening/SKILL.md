@@ -33,7 +33,7 @@ This is defensive work: finding and closing vulnerabilities, hardening, and audi
 - You want a **threat model** for a design, or a security review of a diff.
 
 **Do NOT use** for: non-security code review (that's the loop's `review`), general correctness or tests
-(the loop's `implement`/`verify`), or deciding _what_ to build (the brainstorm step). This skill hardens and
+(the loop's implementation checks), or deciding _what_ to build (the brainstorm step). This skill hardens and
 audits on demand; it doesn't replace the loop's review or verification.
 
 **Standalone by design.** No orchestrator dispatches it and no phase depends on it. It's a tool you pick up when a change or a milestone warrants a security, dependency, or privacy pass.
@@ -49,7 +49,7 @@ audits on demand; it doesn't replace the loop's review or verification.
 - **Severity drives the gate.** Critical and High **block** the change (back to `implement`); Medium/Low are recorded and scheduled. Triage is not a vibe; see the references for the bar.
 - **Audit the supply chain like your own code.** A new dependency is a trust decision. Uncapped, unmaintained, or typosquatted packages are findings.
 - **Personal data is a debt.** Collect the minimum, keep it only as long as needed, encrypt it, and know where every copy lives.
-- **Prove the fix.** A hardening change isn't done until `verify` shows a **regression test that fails without it** — a test that would have caught the bug.
+- **Prove the fix.** A hardening change isn't done until verification shows a **regression test that fails without it** — a test that would have caught the bug.
 
 ## Procedure
 
@@ -81,7 +81,7 @@ Pick the mode the work needs. They compose — a login flow touches mode 1 and o
 
 ### Then — report and gate
 
-Report findings by severity (Critical / High / Medium / Low), each with location and fix. Critical/High block and go back to `implement`. Record the outcome in the feature's `specs/NNN-slug/status.md` notes (or the review when standalone). If you're inside a workflow, the hardened change then goes through `review` and `verify` like any other work.
+Report findings by severity (Critical / High / Medium / Low), each with location and fix. Critical/High block and go back to `implement`. Record the outcome in the feature's `specs/NNN-slug/status.md` notes (or the review when standalone). If you're inside a workflow, the hardened change then goes through `review` and verification like any other work.
 
 ## Red Flags
 
@@ -107,7 +107,7 @@ Security work is done when ALL are true:
 - [ ] Findings are reported by severity with location and fix; Critical/High block and went back to `implement`.
 - [ ] Dependencies were audited with the project's tooling; each finding is fixed, mitigated, or accepted in writing.
 - [ ] Personal data is minimized, encrypted, and not logged; third parties receiving it are accounted for.
-- [ ] Each hardening fix has a regression test that fails without it; `verify` is green.
+- [ ] Each hardening fix has a regression test that fails without it; verification is green.
 - [ ] The outcome is recorded in the feature's `specs/NNN-slug/status.md` notes (or the review when standalone).
 
 If any box is unchecked, the hardening isn't finished — do not ship it.

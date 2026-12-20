@@ -6,7 +6,7 @@ argument-hint: "Point at the release, e.g. 'release v0.1' or 'P2 to production'.
 
 # Deploy
 
-`Review` judges the change, `verify` proves the suite green, and end-to-end testing proves the assembled product works. Deploy is the last node of the spine: it takes that proven artifact and puts it **in front of real users**, where a mistake is costly and hard to undo.
+`Review` judges the change, verification proves the suite green, and end-to-end testing proves the assembled product works. Deploy is the last node of the spine: it takes that proven artifact and puts it **in front of real users**, where a mistake is costly and hard to undo.
 
 It is the one phase hardest to reverse and most visible, so it has the strictest gate: **explicit
 human approval, every time.** Like merging a branch, it never happens on your own initiative. Use it

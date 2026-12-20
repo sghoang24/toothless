@@ -29,7 +29,7 @@ The core discipline: **you do not understand the bug until you can reproduce it 
 - You're about to "just try" a fix — stop and run this instead.
 - The user says **"debug this"**, **"why is this failing"**, or **"find the root cause"**.
 
-**Do NOT use** to design new behavior (that's the brainstorm step or the design step), to write the fix as a feature (that's the loop's `implement`), or to simply _confirm_ a fix once the cause is known (that's `verify`/running the tests). Debugging finds the cause; the fix is then built and proven.
+**Do NOT use** to design new behavior (that's the brainstorm step or the design step), to write the fix as a feature (that's the loop's `implement`), or to simply _confirm_ a fix once the cause is known (that's verification/running the tests). Debugging finds the cause; the fix is then built and proven.
 
 **Standalone by design.** This skill needs no orchestrator and gates no phase — it's a tool you pick up whenever there's a bug to chase, inside or outside any workflow.
 
@@ -80,7 +80,7 @@ Repeat 3–4 until you can name the specific line/decision that produces the sym
 
 ### 6. Fix it test-first, then prove it
 
-With the cause named, write the fix **test-first**: the failing test from step 2 is the RED, the fix makes it GREEN. The fix must include the regression test — it fails without the fix and passes with it. Then prove the green with fresh evidence (the loop's `verify` gate). If you're inside a workflow, the fix continues through the normal loop; if not, you still commit the fix with its regression test.
+With the cause named, write the fix **test-first**: the failing test from step 2 is the RED, the fix makes it GREEN. The fix must include the regression test — it fails without the fix and passes with it. Then prove the green with fresh evidence (the loop's verification policy). If you're inside a workflow, the fix continues through the normal loop; if not, you still commit the fix with its regression test.
 
 ## Red Flags
 
@@ -107,5 +107,5 @@ Debugging is done when ALL are true:
 - [ ] The **specific** cause is named, and the mechanism explained — not just "it works now".
 - [ ] Hypotheses were tested **one at a time**, one change per experiment.
 - [ ] The fix ships a **regression test that fails without it** and passes with it.
-- [ ] The green was proven with fresh evidence (the loop's `verify` gate), not assumed.
+- [ ] The green was proven with fresh evidence (the loop's verification policy), not assumed.
 - [ ] If the real cause was a spec/plan/design defect, it was sent back rather than patched around.

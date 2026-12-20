@@ -1,13 +1,13 @@
 ---
 name: e2e-testing
-description: "Use ONLY when the user explicitly asks to test the whole project end to end (e2e tests, end-to-end run, smoke test of the full product). Runs the critical user journeys against the real assembled system and triages the failures. It is an on-demand skill: not part of the implement/verify/review loop, not a per-task or per-feature step, never started automatically by another skill, and not a gate for any other step. It does not replace unit or integration tests, and it never re-runs a flaky journey until it turns green."
+description: "Use ONLY when the user explicitly asks to test the whole project end to end (e2e tests, end-to-end run, smoke test of the full product). Runs the critical user journeys against the real assembled system and triages the failures. It is an on-demand skill: not part of the implement/review loop, not a per-task or per-feature step, never started automatically by another skill, and not a gate for any other step. It does not replace unit or integration tests, and it never re-runs a flaky journey until it turns green."
 argument-hint: "What to test, e.g. 'the whole project' or 'signup and checkout journeys'."
 disable-model-invocation: true
 ---
 
 # E2E Testing
 
-The loop's `verify` step proves each task works in isolation. It does not prove the pieces work **together**: that the click reaches the API, the API writes the row, the row shows up on the next screen. This skill is the run that proves the assembled product works as a whole.
+Integrated feature checks prove the declared suite passes. It does not prove the pieces work **together**: that the click reaches the API, the API writes the row, the row shows up on the next screen. This skill is the run that proves the assembled product works as a whole.
 
 It is **on demand**. Use it when the user asks for it, whenever they ask. It is independent of the workflow: no other skill calls it, it updates no workflow state (`_state.md`, `_roadmap.md`, `status.md`), and it does not decide whether anything ships.
 
@@ -24,7 +24,7 @@ E2E is the only layer that exercises the whole path. Unit and integration tests 
 ## Do not use
 
 - To replace unit or integration tests, or to cover every edge case (that is the task-level tests' job).
-- Per task or per feature, or as a node of the implement/verify/review loop.
+- Per task or per feature, or as a node of the implement/review loop.
 - Automatically, because a phase ended or a release is near. If the user wants it then, they ask.
 
 ## Core rules

@@ -36,20 +36,17 @@ It is also **self-contained**: use it whenever a phase is finishing, whether or 
 
 - **Closing a phase is the job; landing the last branch is how it starts.** The branch steps exist so the
   phase can close — not the other way around.
-- **Raising an MR is the default; merging is not.** When the branch is done, **raise the MR/PR** for the
-  human to review and merge. You do not merge on your own.
+- Open a PR when authorized. If publication needs permission, present the candidate and ask.
 - **Merge requires explicit human approval.** Treat it exactly like a deploy (`AGENTS.md`): the human
   says "merge it" and you do; silence is not approval. "Looks good" on the design or the diff is **not**
   approval to merge.
-- **Green is the precondition, not the claim.** Before raising or merging, confirm the branch was
-  **freshly verified** (the loop's `verify` gate) and reviewed clean (`review`) — and, when the project's
-  CI runs the project's declared test command (`AGENTS.md`) on the merge candidate, that it's green there too.
+- Confirm independent review and full checks on the exact candidate before opening a PR. Require passing mandatory CI before merge, including checks triggered by opening the PR.
 - **Merge through the MR, not by pushing.** Merging an approved MR into `main`/`master` (via the host,
   e.g. `gh pr merge`) is allowed on explicit approval. What is **never** allowed is a local merge followed
   by `git push` to a protected branch, or any direct push / force-push to `main`/`master` (`AGENTS.md`) —
   that bypasses review and rewrites shared history. If in doubt, use the MR's merge.
 - **One branch, one MR.** Per `AGENTS.md`, one feature = one branch = one PR. If the branch carries more
-  than its task, stop — that's a scope defect back to `implement`.
+  than its approved feature scope, return it to the loop.
 - **Clean up after landing.** Once the branch is merged (or explicitly discarded), remove its worktree
   (worktree clean-up) so the workspace doesn't drift.
 - **Always tell the human where it stands.** After raising an MR, report the link and the state (green,
@@ -64,20 +61,16 @@ It is also **self-contained**: use it whenever a phase is finishing, whether or 
 
 ### 1. Confirm the last branch is actually done
 
-Check the exit conditions before anything lands: the task's `Verify:` line is met, `review` found
-nothing Critical/Important, and `verify` is green on a **fresh** run. If the project has CI (the
-project's declared test command, `AGENTS.md`, on the merge candidate), confirm it's green. If any is
-not true, stop — it's not ready; go back to the loop.
+Check every task and the roll-up. Reuse current integrated evidence only on the identical candidate. Stop on any blocker or stale proof and return to the loop.
 
 ### 2. Raise the MR/PR (the default)
 
-Create the MR/PR from `feat/NNN-slug` into the target branch (`AGENTS.md` PR title format:
-`[toothless] <Title>`; body summarizes the task, the spec, and the verification evidence). Report the
+Use the authorized feature branch, target and project title convention. Include scope, spec references and verification evidence. Reuse an existing PR for this branch. Report its
 link and state to the human, and **wait**. This is the normal, expected ending — the human reviews and merges.
 
 ### 3. Merge (only on explicit approval)
 
-If — and only if — the human explicitly approves the merge, merge **through the MR** into the target
+Recheck the candidate and required CI. Only after explicit merge approval, merge through the PR into the target
 branch (e.g. `gh pr merge`). Never merge locally and then `git push` the protected branch: the MR path
 is what keeps review and history intact. Never infer approval from a passing review, a materialized
 design, or a general "looks good". If the human says it can be merged automatically, that instruction
@@ -91,10 +84,7 @@ worktree with uncommitted work — stop and ask; it may be the human's in-progre
 
 ### 5. Record the landing and report
 
-Append one row to the project ledger `specs/_status.md` (template in `specs/_roadmap.md`'s templates): the PR
-number, its **phase**, **feature**, and **task**, and a one-line note. Then clear the feature's
-`cycle` in `specs/NNN-slug/status.md` and set `next`. No narrative here — the ledger is a table, not
-a report. Tell the human what landed, on what approval, and what the next task or phase is.
+After confirmed merge only, mark the feature `status: done`, keep unit counters and evidence, and record the next step. For standalone work report the landing and stop. For a roadmap feature append the PR to `specs/_status.md` once and advance `_state.md` to the next unfinished ready feature. Never count a discarded branch as landed.
 
 **If this branch was not the phase's last feature, stop here** — the phase continues.
 
@@ -114,15 +104,10 @@ If they all are:
    like merge and deploy: a green e2e is not approval, and silence is not approval.
 3. **Record the outcome** in the Phase log of `_roadmap.md` — what shipped, what was cut or moved,
    what you learned. Do not touch feature rows, `covers`, or `depends_on`: the plan belongs to the roadmap.
-4. **Flip the status** in `_roadmap.md`: the finished phase `done`, the next one `in-progress`.
+4. Mark the finished phase `done`. Mark the next phase `in-progress` only if one exists.
    **This skill is the only place a phase becomes `done`** — not the roadmap, not the deploy step, not a workflow command.
-5. **Create `specs/NNN-slug/status.md`** for every feature of the new phase (`status: todo`,
-   `current_unit: null`, `cycle: 0`, `cycle_cap: 3`, `next: design` — template in `specs/_roadmap.md`'s templates).
-   Their `spec.md` already exists; only the cursor is new. Say which ones you created.
-6. **Re-validate the new phase's specs** against `_roadmap.md` and the current PRD. Drifting specs go
-   back to the roadmap (a delta revision, then its gate two) — do not edit a `spec.md` here.
-7. **Update `_state.md`** (`current_phase`, `phase_status`, `current_feature`) and hand off to
-   the design step for the first ready feature. Standalone: name that step in one line and stop.
+5. If no phase remains, record completion and stop. Otherwise create missing cursors for new work with `units: {}`, `cycle_cap: 3` and `next: spec`. Preserve existing progress.
+6. Update `_state.md` to the newly opened phase. Route to [roadmap](../roadmap/SKILL.md) steps 6a–6c for missing specs and revalidation of existing ones. Require active spec approval before design.
 
 ## Red Flags
 
@@ -144,16 +129,14 @@ If they all are:
 
 A phase is closed correctly when ALL are true:
 
-- [ ] The phase's last branch passed `review` (fresh session) and a fresh `verify` — plus CI, if the
-      project gates on it.
+- [ ] Independent reviews and full candidate checks passed. Required CI passed before merge.
 - [ ] An MR/PR was raised for the human to review — **or** the human explicitly approved the merge,
       and only then did it merge.
 - [ ] No push to `main`/`master`, no force-push; the merge (if any) went **through the MR**, not a local push.
 - [ ] One branch = one PR; no out-of-scope changes riding along.
 - [ ] The worktree (if any) was removed and pruned after landing — with no force while uncommitted
       work existed.
-- [ ] One row appended to `specs/_status.md` (PR · phase · feature · task · note); the feature's
-      `cycle` cleared; the human told what landed and what's next.
+- [ ] On confirmed roadmap landing, one ledger row exists, feature status is done and unit history is intact.
 - [ ] Exit criteria verified with evidence (not assumed), the release gate confirmed **explicitly** by
       the human, the Phase log written, the finished phase `done` and the next `in-progress`, the next
       phase's `status.md` files created (and named), and `_state.md` updated. No feature row, `covers`,
