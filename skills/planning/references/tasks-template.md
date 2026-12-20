@@ -1,6 +1,6 @@
 # Tasks Template
 
-`specs/NNN-slug/tasks.md` is this skill's output — the ordered, PR-sized slices for
+`specs/NNN-slug/tasks.md` is this skill's output — the ordered, behavior slices for
 **one feature**. It lives in the feature folder. The roadmap (`specs/_roadmap.md`)
 owns features and phases; this file owns the tasks inside one feature.
 
@@ -23,6 +23,13 @@ Status: planned
       Criteria: AC-2. Touches: <...>. Tests: <...>.
       depends_on: T1. Size: M.
       Verify: <...>.
+
+## Execution units
+
+| Unit | Tasks in order | AC | Depends on | Owns | Reads / contracts | Risk | Checks | Review floor |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| U1 | T1, T2 | AC-1, AC-2 | none | <paths> | <stable contract> | normal | <module checks> | Standard |
+
 
 ## Test strategy (set once per feature by the test strategy, in the Plan phase)
 
@@ -67,8 +74,7 @@ requirements get no new tasks.
 
 ## Rules
 
-- **One task ≈ one reviewable PR** (~300 lines of diff, per `AGENTS.md`). Not a
-  sub-step, not an epic. See `task-sizing.md`.
+- Size the feature and group tasks using [task sizing](./task-sizing.md).
 - Every task names its **outcome** (what's true when done) and its **Verify:**
   line (how you'd confirm it) — a task missing either one isn't sized.
 - Every task traces to an **`AC-n`**; every `AC-n` has at

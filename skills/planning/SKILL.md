@@ -1,6 +1,6 @@
 ---
 name: planning
-description: "Use after a feature's spec (or a phase's specs) is approved and before any implementation, to turn the acceptance criteria into an ordered list of PR-sized tasks in specs/NNN-slug/tasks.md, each traced to a criterion and carrying its own tests. Plans one feature, or every feature of the current phase in one run. The spec is required; a design is optional enrichment — without one you plan from the criteria and record the technical calls as plan calls. Also use when a spec has a new revision (plan only the new/changed work) or when review sends the feature back (fix the task list, keep what is done). Triggers: plan this feature, plan the phase, plan all features, break into tasks, task breakdown, spec changed. Not for deciding what to build (the brainstorm step), slicing a project into features and phases (the roadmap), or choosing the shape of the solution (the design)."
+description: "Plan a feature or phase from an approved spec. Use for task breakdown, execution units, dependency planning, test strategy or revision deltas."
 argument-hint: "Optional: a feature folder (specs/003-upload-invoice) or a phase ('phase', 'current phase'). Defaults to the current phase in specs/_state.md."
 ---
 
@@ -38,13 +38,13 @@ Pick **Phase plan** when the user says "plan the phase", "plan all the features"
 
 Phase planning is the same work, repeated over the phase's features **without** stopping to approve each one separately. It is the right default in the pipeline: the phase's specs are all approved at once, so the criteria are all present and there is nothing gained by waiting.
 
-1. **Load the phase.** Read `specs/_state.md` for `current_phase`, then that phase's feature rows in `specs/_roadmap.md` (ID, `covers`, `depends_on`). Read each feature's `spec.md`, and its `design.md` **when it exists**. Ensure each feature has a `status.md` — create a missing one from its roadmap row (`status: todo`, `current_unit: null`, `cycle: 0`, `cycle_cap: 3`, `next: design`) and **say which were missing**: a silent create hides a roadmap run that stopped early.
+1. Load active rows and approved specs, existing designs and progress. Follow [cursor recovery](../roadmap/references/templates.md) for missing state.
 2. **Gate the input, per feature.** Every feature needs `spec.md` with `status: approved`. That is the only hard requirement. A feature without one is **excluded** from this run and reported, with the route back (the roadmap). A feature whose design is missing is **not** excluded: plan it from its criteria and record the technical calls as **plan calls**. If a feature genuinely cannot be cut without a design decision (a new interface, a data-model change nobody has settled), say which one and send that feature to the design step — not the whole phase.
 3. **Cut the tasks per feature**, in **phase dependency order** (a feature whose `depends_on` is still unbuilt comes later). Each feature's list stands alone in its own `tasks.md`; nothing moves between features, because a feature is the unit the loop, the branch, and the PR run on.
 4. **Order across features too.** State the phase's feature sequence and which features are independent enough to run in parallel worktrees (one worktree + branch per feature). Record it once, in `specs/_roadmap.md`'s phase section or the phase's first feature's notes — not duplicated per feature.
 5. **Settle the test strategy for the phase once**: one shared command, one set of shared seams, and per feature the layer each behavior is pinned at. A shared seam decided per feature is how the phase ends up with three different fakes for one clock.
 6. **Check traceability for every feature** — every `AC-n` with a task and a named test, every task traced back — then show the phase as **one approval**: a table of features with task counts, sizes, dependencies, parallel tracks, the shared test strategy, and every risk.
-7. **Write every `tasks.md`** and update each planned feature's `status.md` (`status: doing`, `next` = its first task). Do not run the loop from here unless the user asked; hand off per the pipeline rule below.
+7. Write each plan and follow the approval and handoff rules below.
 
 Stop and re-plan only the affected feature when a later revision or a review finding touches it — phase planning is a one-time sweep, not a live aggregate.
 
@@ -62,9 +62,9 @@ For the checks above and for any question worth asking before or during planning
 
 - **Plan from the spec. Use the design when it exists.** Every task traces to an acceptance criterion (`AC-n`). A design element is a bonus that sharpens the task's files, boundary, and order — never the reason a task exists.
 - **No new design decisions of consequence.** If the design covers the area, follow it. If it does not, either mark a **plan call** (and let the user check it) or send that one feature to the design step when the decision is hard to reverse. Never silently invent a schema, an API shape, or a boundary inside a task.
-- **One task ≈ one reviewable PR** (about 300 lines of diff per `AGENTS.md`). Do not over-split. See `references/task-sizing.md`.
+- One feature per PR. Size the combined diff before approval. Group tasks using [task sizing](./references/task-sizing.md).
 - **Tests ship with the task that makes a criterion true.** Do not create a separate "write tests later" task. Every `AC-n` is covered by at least one task with a named test. Planning **names which** test pins each task; the **layer, seams, and command** are settled by the test strategy (the `## Test strategy` section of `tasks.md`), which runs as the last step of this phase.
-- **Order by dependency:** data model → core logic → interface/API → UI → wiring and polish. Mark tasks that can run in parallel.
+- Slice vertically by behavior. Order real dependencies and identify independent units.
 - **Never re-plan what already exists.** Unchanged requirements are already built or planned. A phase plan that finds a feature already planned keeps that list and plans only the gaps.
 - **Never reopen a shipped feature.** If the feature is `done` and shipped, send the change to the roadmap as a follow-up feature.
 - **No code before an approved plan.** Scaffolding and dependency installs count as code.
@@ -79,7 +79,7 @@ Walk the acceptance criteria and cut them into tasks. Read the design (data mode
 
 ### 2. Order and parallelize
 
-Sort by dependency. Note independent tracks that could run in parallel (worktree flow in `AGENTS.md`). A task that blocks everything else goes first and should be small.
+Group related tasks into execution units using [task sizing](./references/task-sizing.md). Validate the graph after grouping. Record ownership, risks and verification in the [template](./references/tasks-template.md).
 
 ### 3. Check traceability
 
@@ -113,7 +113,7 @@ Write `specs/NNN-slug/tasks.md`. Keep checkboxes in sync with reality. If `statu
 
 ## Gate: approval
 
-Show a concise summary in chat: the task list with sizes and dependencies, parallel tracks, risks, your plan calls, and the `## Test strategy`. Ask for approval in one message. In **phase mode**, show one table over all the phase's features instead of one message per feature, and state which features were excluded (and why) — that is the only difference in the gate.
+Present the design delta or reuse decision, unit graph, ownership, risks, test strategy and plan calls together. Ask once for approval covering both design and implementation plan. For Deep work resolve the separate design gate first. In phase mode use one table and name exclusions. Record the approved spec revision and design references. Material changes reopen only affected approvals.
 
 If the user asks for changes, revise `tasks.md` and ask again.
 
@@ -121,7 +121,7 @@ If the user asks for changes, revise `tasks.md` and ask again.
 
 After approval:
 
-1. If `status.md` exists, set `status: doing` and `next` to the first task. Do not change `cycle` (the loop's controller owns it). Update `notes` with one line.
+1. Persist agreed design changes via [system-design](../system-design/SKILL.md) and record approval in `tasks.md`. Initialize only new unit entries at cycle 0. Preserve prior progress. Set `next` to the first ready unit. Mark the feature doing only when execution starts.
 2. **In the pipeline** (the user said so, `specs/_state.md` exists, or `AGENTS.md` defines it): the next step is the development loop for the phase's **first ready feature** (its `depends_on` all `done`), and nothing else. The other features' task lists wait for their turn; the loop finishes one feature (and its PR) before the next feature's tasks start, unless the user asks for parallel worktrees.
 3. **Standalone, or the loop is not available:** start nothing. Say in one line that the loop is the next step and ask whether to start. The approved `tasks.md` is the deliverable.
 
@@ -158,7 +158,7 @@ The agreed **system design** lives in `docs/architecture/architecture.md` (with 
 | "I'll group these features into phases"                      | Phases belong to the roadmap.                                                                                 |
 | "I'll plan the phase but guess the missing designs"          | Plan from the criteria and mark plan calls; only escalate a feature whose criteria need a real design call. |
 | "I'll add a 'write tests' task at the end"                   | Tests ship with the task that satisfies the criterion.                                                      |
-| "I'll make every step a tiny task"                           | One task ≈ one PR. Over-splitting hides the real work.                                                      |
+| "I'll make every step a tiny task"                           | One behavior per task, related tasks per unit. Over-splitting hides the real work.                                                      |
 | "The spec changed, I'll re-plan everything"                  | Plan only the new/changed requirements; check the design delta first.                                       |
 | "That feature shipped, I'll reopen it"                       | Send it to the roadmap — a `todo`/`doing` feature gets a spec revision, a `done` one a follow-up feature.     |
 | "The list looks good, I'll start coding"                     | Planned is not approved. Wait for the gate.                                                                 |
@@ -172,7 +172,7 @@ Done when all of these are true:
 - [ ] `spec.md` exists with `status: approved` for every planned feature; no task was planned against a `status: spec` draft.
 - [ ] The design was read where it exists; every technical call made without one is recorded under **Plan calls**, and any feature sent to the design step is named with the reason.
 - [ ] Every task traces to an `AC-n`, and every `AC-n` has a task with a test.
-- [ ] Tasks are PR-sized, ordered by dependency, parallel tracks noted — including the order **across** features in phase mode.
+- [ ] All active tasks belong to exactly one unit. Dependencies are acyclic and ownership and verification are explicit.
 - [ ] Revisions planned as delta only; superseded tasks struck through, not deleted.
 - [ ] `specs/NNN-slug/tasks.md` written for every planned feature, each task tagged with the spec revision date.
 - [ ] The user approved the task list (one table for the whole phase in phase mode).
